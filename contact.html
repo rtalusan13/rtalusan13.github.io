@@ -2,8 +2,12 @@
 <html lang="en">
 <!--
   CONTACT PAGE
-  The list comes from SITE in js/layout.js (email + links), so it always
+  The LinkedIn / GitHub list comes from SITE in js/layout.js, so it always
   matches the footer and the home page.
+  The message box below it is run by js/contact.js and sends through
+  Formspree; its settings (address, captcha, length and rate limits) are in
+  SITE.contactForm in js/layout.js. Until that's set up, the page shows your
+  email in the list instead of the box.
 -->
 <head>
   <meta charset="UTF-8">
@@ -16,20 +20,121 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/layout.js"></script>
   <script src="js/main.js" defer></script>
+  <script src="js/contact.js" defer></script>
 </head>
 <body>
 
   <site-header></site-header>
 
   <main id="main">
-    <div class="contact-page">   <!-- one centered column: heading, intro, list -->
+    <div class="contact-page">   <!-- one centered column: heading, intro, list, message box -->
     <header class="page-head reveal">
       <h1 class="page-title">Contact</h1>
-      <p class="lede">Email is the fastest way to reach me. I'm looking for summer internships and fall/spring co-ops in hardware engineering.</p>
+      <p class="lede">Send me a message below, or find me on LinkedIn and GitHub. I'm looking for summer internships and fall/spring co-ops in hardware engineering.</p>
     </header>
 
     <section class="reveal" aria-label="Ways to reach me">
-      <site-links variant="list"></site-links>
+      <site-links variant="list" email="auto"></site-links>
+    </section>
+
+    <!-- ===================== MESSAGE BOX ===================== -->
+    <!-- Icons fill in from js/layout.js (data-icon). The address and Copy button use SITE.email. -->
+    <section class="cf" data-contact-form hidden aria-labelledby="cf-title">
+      <div class="cf-card">
+        <header class="cf-head">
+          <span class="cf-icon" data-icon="email" data-size="24"></span>
+          <div class="cf-head-text">
+            <p class="cf-label">Email</p>
+            <h2 class="cf-title" id="cf-title">Send me a message</h2>
+            <p class="cf-address">Goes to <site-email></site-email>
+              <button class="contact-copy" type="button" data-copy="" aria-label="Copy my email address">Copy</button></p>
+          </div>
+        </header>
+
+        <div class="cf-body">
+          <form class="cf-form" novalidate>
+            <div class="cf-row">
+              <div class="cf-field">
+                <label for="cf-name">Name</label>
+                <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Your name">
+                <p class="cf-error" id="cf-name-error"></p>
+              </div>
+              <div class="cf-field">
+                <label for="cf-email">Your email</label>
+                <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120" placeholder="you@example.com">
+                <p class="cf-error" id="cf-email-error"></p>
+              </div>
+            </div>
+
+            <div class="cf-field">
+              <label for="cf-message">Message</label>
+              <textarea id="cf-message" name="message" rows="7" required placeholder="What would you like to talk about?"></textarea>
+              <div class="cf-under">
+                <p class="cf-error" id="cf-message-error"></p>
+                <p class="cf-count" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <!-- Spam trap: hidden from people, bots fill it in. Leave it alone. -->
+            <div class="cf-trap" aria-hidden="true">
+              <label for="cf-gotcha">Leave this field empty</label>
+              <input id="cf-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="cf-captcha"></div>
+
+            <div class="cf-actions">
+              <button class="btn btn-lg cf-send" type="submit"><span data-icon="send"></span><span class="cf-send-label">Send message</span></button>
+              <span class="cf-info">
+                <button class="cf-info-btn" type="button" aria-label="How your message is sent" aria-describedby="cf-tip"><span data-icon="info"></span></button>
+                <span class="cf-tip" id="cf-tip" role="tooltip">Protected against spam. Your name, email and message are sent to me through Formspree.</span>
+              </span>
+              <button class="cf-preview-btn" type="button"><span data-icon="eye"></span>Preview</button>
+            </div>
+            <p class="cf-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="cf-done" hidden tabindex="-1">
+            <span class="cf-done-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div>
+              <p class="cf-done-title">Message sent</p>
+              <p class="cf-done-text"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview: how the message will look in my inbox (filled in by js/contact.js) -->
+      <dialog class="cf-pv" aria-labelledby="cf-pv-title">
+        <div class="cf-pv-inner">
+          <div class="cf-pv-top">
+            <div>
+              <p class="cf-pv-title" id="cf-pv-title">Preview</p>
+              <p class="cf-pv-sub">This is how your message will arrive in my inbox.</p>
+            </div>
+            <button class="cf-pv-x" type="button" aria-label="Close preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="cf-pv-pane">
+            <article class="cf-mail">
+              <p class="cf-mail-subject"></p>
+              <div class="cf-mail-head">
+                <span class="cf-mail-avatar" aria-hidden="true"></span>
+                <div class="cf-mail-who">
+                  <p class="cf-mail-from"><b class="cf-mail-name"></b> <span class="cf-mail-via">via Formspree</span></p>
+                  <p class="cf-mail-meta">Reply to <span class="cf-mail-email"></span></p>
+                  <p class="cf-mail-meta">To <span class="cf-mail-to"></span></p>
+                </div>
+                <span class="cf-mail-time"></span>
+              </div>
+              <div class="cf-mail-body"></div>
+            </article>
+          </div>
+          <div class="cf-pv-actions">
+            <button class="btn btn-lg btn-outline cf-pv-edit" type="button">Keep editing</button>
+            <button class="btn btn-lg cf-pv-send" type="button"><span data-icon="send"></span><span class="cf-pv-send-label">Send message</span></button>
+          </div>
+        </div>
+      </dialog>
     </section>
     </div>
   </main>

@@ -35,6 +35,23 @@
 
     // The button on the right of the nav bar.
     cta: { label: "Contact Me", href: "contact.html" },
+
+    // The image at the left of the nav bar (click it and it spins). Shown at 32x32; the
+    // file is 256x256 with a transparent background so it stays sharp on
+    // Retina screens. Leave it "" to use the round "RT" badge instead.
+    logo: "assets/logo.png",
+
+    // Message box on the Contact page (js/contact.js). Messages are sent by
+    // Formspree (formspree.io), since GitHub Pages can't send email itself.
+    // Until `endpoint` is filled in, the Contact page shows your email instead.
+    contactForm: {
+      endpoint: "https://formspree.io/f/mgakbndr",          // your Formspree form, e.g. "https://formspree.io/f/abcdwxyz"
+      hcaptchaSiteKey: "44788a3a-40b4-4b9c-95da-c6d65ca2e064",   // from hcaptcha.com (its secret goes in Formspree's form settings)
+      minLength: 20,         // characters; stops "hi" and accidental sends
+      maxLength: 500,       // characters; about 3-4 solid paragraphs
+      cooldownMinutes: 1,   // per browser: one message every 10 minutes...
+      dailyLimit: 3,         // ...and no more than 3 a day
+    },
   };
 
   /* ---------- Nothing below needs editing for routine changes ---------- */
@@ -68,6 +85,9 @@
     link: '<path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1 1 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4 4 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243z"/>',
     arrow: '<path fill-rule="evenodd" d="M14 2.5a.5.5 0 0 0-.5-.5h-6a.5.5 0 0 0 0 1h4.793L2.146 13.146a.5.5 0 0 0 .708.708L13 3.707V8.5a.5.5 0 0 0 1 0z"/>',
     arrowRight: '<path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>',
+    info: '<path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>',
+    eye: '<path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>',
+    send: '<path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z"/>',
   };
   const bi = (name, size) => '<svg width="' + size + '" height="' + size + '" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' + BI[name] + "</svg>";
   window.Icons = { svg: bi };                // other scripts can reuse these: Icons.svg("github", 18)
@@ -79,7 +99,8 @@
       '<a class="skip-link" href="#main">Skip to content</a>' +
       '<header class="nav-wrap">' +
         '<div class="nav-bar">' +
-          '<a href="' + esc(url(root, "index.html")) + '" class="logo" aria-label="Home">' + LOGO + "</a>" +
+          '<button type="button" class="logo" aria-label="Spin the logo">' +
+            (SITE.logo ? '<img src="' + esc(url(root, SITE.logo)) + '" alt="" width="32" height="32" decoding="async" draggable="false">' : LOGO) + "</button>" +
           '<nav aria-label="Main"><ul class="nav-links">' + navItems(root) + "</ul></nav>" +
           '<div class="cta-desktop">' + cta + "</div>" +
           '<button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">' + ICON_MENU + "</button>" +
@@ -107,8 +128,10 @@
   }
 
   // Contact page: one row per way to reach you, stacked, each with its logo.
-  function linkList() {
-    const items = allLinks();
+  // email="auto": leave email out once the message box is set up (SITE.contactForm).
+  function linkList(el) {
+    const formReady = !!(SITE.contactForm && SITE.contactForm.endpoint);
+    const items = allLinks().filter(s => !(formReady && el && el.getAttribute("email") === "auto" && /^mailto:/i.test(s.href)));
     items.sort((a, b) => (b.label === "Email") - (a.label === "Email"));   // email first
     const kind = s => (/^mailto:/i.test(s.href) ? "email" : /github\.com/i.test(s.href) ? "github" : /linkedin\.com/i.test(s.href) ? "linkedin" : "link");
     return '<ul class="contact-list">' + items.map(s => {
@@ -128,6 +151,70 @@
         "</a>" + copy + "</li>";
     }).join("") + "</ul>";
   }
+
+  // Logo spin (nav bar, top left). A tiny physics toy rather than a canned
+  // animation: a click winds the logo back, whips it forward, and friction plus
+  // a "ratchet" pull every 45 deg (the lotus has 8 petals, so every 45 deg looks
+  // the same) make it stutter as it slows, snap into a petal position and wobble
+  // to rest. It squashes when pressed. Clicking again mid-spin adds speed.
+  (function () {
+    const PULL = 17000;          // strength of the 45-deg ratchet (higher = harder snaps, faster wobble)
+    const FRICTION = 2600;       // steady slow-down, deg/s per second
+    const DRAG = 0.0011;         // extra slow-down that grows with speed (kills the top speed fast)
+    const K = 8 * Math.PI / 180; // 8 ratchet positions per turn
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let el = null, angle = 0, vel = 0, scale = 1, scaleVel = 0, kick = 0, kickAt = 0, last = 0, raf = 0;
+
+    function draw() { el.style.transform = "rotate(" + angle.toFixed(2) + "deg) scale(" + scale.toFixed(4) + ")"; }
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const steps = Math.max(1, Math.ceil(dt * 480)), h = dt / steps;   // small steps keep the snaps stable
+      for (let i = 0; i < steps; i++) {
+        if (kick && now >= kickAt) { vel += kick; kick = 0; }          // the whip after the wind-up
+        const acc = -PULL * Math.sin(K * angle)
+          - Math.sign(vel) * FRICTION * Math.min(1, Math.abs(vel) / 40)
+          - DRAG * vel * Math.abs(vel);
+        vel += acc * h;
+        angle += vel * h;
+        scaleVel += (-900 * (scale - 1) - 18 * scaleVel) * h;          // springy squash and pop
+        scale += scaleVel * h;
+      }
+      const off = angle - Math.round(angle / 45) * 45;
+      if (!kick && Math.abs(vel) < 6 && Math.abs(off) < 1.5 && Math.abs(scale - 1) < 0.002 && Math.abs(scaleVel) < 0.05) {
+        angle = (Math.round(angle / 45) * 45) % 360;                    // rest exactly on a petal position
+        vel = 0; scale = 1; scaleVel = 0; raf = 0;
+        draw();
+        return;
+      }
+      draw();
+      raf = requestAnimationFrame(frame);
+    }
+
+    document.addEventListener("click", e => {
+      const btn = e.target.closest && e.target.closest(".logo");
+      if (!btn || !btn.firstElementChild) return;
+      if (el !== btn.firstElementChild) { el = btn.firstElementChild; angle = 0; vel = 0; }
+      if (reduce.matches) {                                             // reduced motion: one calm turn to the next petal
+        el.animate([{ transform: "rotate(" + angle + "deg)" }, { transform: "rotate(" + (angle + 45) + "deg)" }],
+          { duration: 350, easing: "ease-in-out" });
+        angle = (angle + 45) % 360;
+        el.style.transform = "rotate(" + angle + "deg)";
+        return;
+      }
+      const now = performance.now();
+      if (vel > 200 || kick) {                                          // already spinning: boost it
+        vel = Math.min(vel + 1800, 7000);
+        scaleVel -= 3;
+      } else {                                                          // from rest: wind back, then whip
+        vel = -760;
+        kick = 2900 + Math.random() * 800;                              // about 1.75 to 2.25 turns
+        kickAt = now + 45;
+        scale = 0.8; scaleVel = 0;
+      }
+      if (!raf) { last = now; raf = requestAnimationFrame(frame); }
+    });
+  })();
 
   // "Copy" next to the email address.
   document.addEventListener("click", e => {
@@ -160,7 +247,7 @@
   };
   define("site-header", el => header(el.getAttribute("root") || ""));
   define("site-footer", () => footer());
-  define("site-links", el => (/^(list|cards)$/.test(el.getAttribute("variant") || "") ? linkList() : linkRow()));
+  define("site-links", el => (/^(list|cards)$/.test(el.getAttribute("variant") || "") ? linkList(el) : linkRow()));
   define("site-email", () => '<a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a>");
 
   // Inline logos (<img class="inline-logo">): if the image file is missing,

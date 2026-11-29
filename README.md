@@ -72,6 +72,25 @@ stylesheets, so older browsers get a simpler page that still works.
 **Change your name, email, LinkedIn/GitHub, or the nav.** `SITE` at the top of `js/layout.js`.
 The nav bar, footer, home page links and Contact page all update from it.
 
+**Turn on the Contact page message box.** GitHub Pages can't send email, so the box posts to
+Formspree, which emails you each message with the sender's address as the reply-to. Until
+`SITE.contactForm.endpoint` in `js/layout.js` is filled in, the box stays hidden and the page
+lists your email instead, so it's safe to push before setup. One-time setup (about 10 minutes):
+
+1. Sign up at formspree.io, create a form, and paste its URL (`https://formspree.io/f/xxxxxxxx`)
+   into `endpoint`. Confirm the address Formspree emails you.
+2. In the form's Settings, restrict submissions to `rtalusan13.github.io` so bots can't post to
+   your form from anywhere else.
+3. Sign up at hcaptcha.com (free), add the site with that same domain, and copy its site key into
+   `hcaptchaSiteKey`. Paste the account's secret key into Formspree's hCaptcha setting (Settings,
+   Spam / Captcha). Never put the secret in this repo.
+4. Push, then send yourself one test message from the live site and check your spam folder.
+
+`minLength`, `maxLength`, `cooldownMinutes` and `dailyLimit` next to it tune the limits. The free
+Formspree plan allows 50 messages a month; past that, the box shows an error and your email.
+The cooldown and daily limit live in the visitor's browser, so they stop accidents and repeat
+clicks, not a determined spammer; Formspree's domain lock, the captcha and its spam filter do that.
+
 **Add a project.** Add a `## Project title` block to `content/projects.md` (the notes at the top
 show every option). `featured: yes` also puts it on the home page; the first featured project
 gets the big card. Its section on the Projects page is `projects.html#` + its `id:`.

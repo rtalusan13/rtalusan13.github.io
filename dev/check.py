@@ -127,6 +127,9 @@ for script in files("*.js"):
     text = strip_comments(script.read_text(encoding="utf-8", errors="replace"), "js")
     for ref in re.findall(r'"((?:content|journals)/[\w./-]+\.md)"', text):
         check(ref, script, ROOT, what="data file")
+    # images named in scripts, like SITE.logo in js/layout.js
+    for ref in re.findall(r'"(assets/[\w./-]+\.(?:png|jpe?g|webp|gif|svg|pdf))"', text, flags=re.I):
+        check(ref, script, ROOT, what="image")
 
 # ---------- Markdown ----------
 for doc in files("*.md"):

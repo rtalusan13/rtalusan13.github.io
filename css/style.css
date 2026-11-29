@@ -185,14 +185,23 @@ site-header, site-footer { display: block; }  /* custom elements from js/layout.
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .nav-bar { background: rgb(255 255 255 / 0.92); }
 }
-.logo {
+.logo {                                           /* a button: click it and it spins (js/layout.js) */
+  flex: none;
   width: 32px;
   height: 32px;
   margin-right: 24px;
   animation: logo-in 0.3s var(--ease-out) backwards;
   transition: transform 0.3s var(--ease-out);
+  border-radius: 50%;
+  touch-action: manipulation;                       /* quick repeat taps on phones don't zoom */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
-.logo:hover { transform: rotate(10deg); }
+.logo img,
+.logo svg { display: block; width: 100%; height: 100%; object-fit: contain; will-change: transform; }
+.logo:hover { transform: scale(1.08); }
+.logo:active { transform: scale(0.96); }
+.logo:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 
 .nav-links { display: none; align-items: center; gap: 32px; margin: 0; padding: 0; list-style: none; }
 .nav-links li { animation: fade-down 0.3s var(--ease-out) backwards; }
@@ -370,26 +379,26 @@ main {
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  font-size: 0.875rem;
+  gap: 11px;
+  margin-bottom: 16px;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--muted);
 }
 .eyebrow::before {
   content: "";
   flex: none;
-  width: 8px; height: 8px;
+  width: 9px; height: 9px;
   border-radius: 50%;
   background: var(--accent);
 }
 .hero-name {
-  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-size: clamp(2.25rem, 7vw, 4rem);
   line-height: 1.02;
   letter-spacing: -0.035em;
   margin-bottom: 18px;
 }
-.hero-pitch { font-size: clamp(1.0625rem, 2.2vw, 1.25rem); color: var(--muted); max-width: 34em; }
+.hero-pitch { font-size: clamp(1rem, 1.6vw, 1.125rem); color: var(--muted); max-width: 34em; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .social { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 0.9375rem; }
 .social a {
@@ -672,6 +681,247 @@ main {
 .contact-link:hover .contact-arrow { color: var(--c); transform: translateX(3px); }
 .contact-item:not([data-kind="email"]) .contact-link:hover .contact-arrow { transform: translate(2px, -2px); }
 .contact-link:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 12px; }
+
+/* ---------- Message box (js/contact.js) ----------
+   A card: the email header (icon, address, Copy) on a warm tint, the form
+   below. The (i) next to Send shows the privacy note on hover, focus or tap.
+   "Preview" opens a dialog that mocks up the email as it lands in my inbox. */
+.cf { margin-top: clamp(32px, 6vw, 48px); }
+.cf-card {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 24px 48px -28px rgb(28 43 82 / 0.28);
+  overflow: hidden;
+}
+.cf-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 26px;
+  border-bottom: 1px solid #f3e4dc;
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgb(255 153 102 / 0.16), transparent 60%),
+    linear-gradient(180deg, #fff8f4, #fff);
+}
+.cf-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  color: #fff;
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 18px -8px rgb(242 100 63 / 0.6);
+}
+.cf-head-text { display: grid; gap: 2px; min-width: 0; }
+.cf-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.cf-title { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.015em; line-height: 1.3; }
+.cf-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.cf-address a {
+  color: var(--text);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: rgb(242 100 63 / 0.35);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.cf-address a:hover { text-decoration-color: var(--coral); }
+.cf-address .contact-copy { padding: 3px 11px; font-size: 0.75rem; }
+
+.cf-body { padding: 24px 26px 26px; }
+.cf-form { display: grid; gap: 18px; }
+.cf-form[hidden] { display: none; }
+.cf-row { display: grid; gap: 18px; }
+@media (min-width: 560px) { .cf-row { grid-template-columns: 1fr 1fr; } }
+.cf-field { display: grid; gap: 6px; min-width: 0; }
+.cf-field label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.cf-field input,
+.cf-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e3e6eb;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;                                    /* 16px+ keeps iPhones from zooming in */
+  line-height: 1.5;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+.cf-field textarea { min-height: 180px; resize: vertical; }
+.cf-field input::placeholder,
+.cf-field textarea::placeholder { color: #9ca3af; }
+.cf-field input:hover,
+.cf-field textarea:hover { border-color: #cfd4dc; }
+.cf-field input:focus,
+.cf-field textarea:focus { outline: none; background: #fff; border-color: var(--primary); box-shadow: 0 0 0 4px rgb(28 43 82 / 0.1); }
+.cf-field [aria-invalid="true"] { border-color: var(--coral); background: #fffaf8; }
+.cf-field [aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgb(242 100 63 / 0.16); }
+.cf-error { color: #c2410c; font-size: 0.8125rem; }
+.cf-error:empty { display: none; }
+.cf-under { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.cf-count { margin-left: auto; font: 500 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--faint); white-space: nowrap; }
+.cf-count.near { color: #c2410c; }
+.cf-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }   /* spam trap, off screen */
+.cf-captcha:empty { display: none; }
+
+.cf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 10px; margin-top: 4px; }
+.cf-send svg,
+.cf-pv-send svg { width: 15px; height: 15px; }
+.cf-send[disabled],
+.cf-preview-btn[disabled] { opacity: 0.6; cursor: progress; }
+.cf-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 11px 18px;
+  border-radius: 9999px;
+  background: #fff;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px #d6dae1;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.cf-preview-btn svg { width: 16px; height: 16px; color: var(--faint); }
+.cf-preview-btn:hover { background: var(--surface); box-shadow: inset 0 0 0 1px #b9c0cb; }
+
+/* (i) button + tooltip */
+.cf-info { position: relative; display: inline-flex; }
+.cf-info-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #9aa1ad;
+  transition: color 0.15s, background-color 0.15s;
+}
+.cf-info-btn svg { width: 16px; height: 16px; }
+.cf-info:hover .cf-info-btn,
+.cf-info.open .cf-info-btn { color: var(--primary); background: var(--primary-soft); }
+.cf-info-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.cf-tip {
+  --shift: 0px;                                      /* set by js/contact.js to keep it on screen */
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 10;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 32px));
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 14px 30px -12px rgb(28 43 82 / 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(calc(-50% + var(--shift)), 4px);
+  transition: opacity 0.15s, transform 0.15s, visibility 0s 0.15s;
+  pointer-events: none;
+}
+.cf-tip::after {                                     /* little arrow pointing at the (i) */
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--shift));
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--primary);
+}
+.cf-info:hover .cf-tip,
+.cf-info-btn:focus-visible + .cf-tip,
+.cf-info.open .cf-tip { opacity: 1; visibility: visible; transform: translate(calc(-50% + var(--shift)), 0); transition-delay: 0s; }
+
+.cf-status { font-size: 0.875rem; color: var(--muted); }
+.cf-status:empty { display: none; }
+.cf-status.error { color: #c2410c; }
+.cf-status.note { color: var(--primary-ink); }
+
+.cf-done { display: flex; gap: 14px; align-items: flex-start; padding: 6px 0; outline: none; }
+.cf-done[hidden] { display: none; }
+.cf-done-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #ecfdf5; color: #059669; box-shadow: 0 0 0 6px rgb(16 185 129 / 0.08); }
+.cf-done-title { font-size: 1.0625rem; font-weight: 650; color: #047857; }
+.cf-done-text { margin-top: 4px; color: var(--muted); }
+
+/* Preview dialog */
+html.cf-pv-open { overflow: hidden; }
+.cf-pv {
+  width: min(620px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 40px 90px -30px rgb(10 16 36 / 0.55);
+  overflow: hidden;
+}
+.cf-pv[open] { animation: cf-pv-in 0.25s var(--ease-out, ease-out); }
+.cf-pv::backdrop {
+  background: rgb(10 16 36 / 0.45);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+.cf-pv-inner { display: flex; flex-direction: column; max-height: inherit; }
+.cf-pv-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 22px 16px; }
+.cf-pv-title { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.01em; }
+.cf-pv-sub { margin-top: 2px; font-size: 0.875rem; color: var(--muted); }
+.cf-pv-x { flex: none; display: grid; place-items: center; width: 38px; height: 38px; margin: -4px -6px 0 0; border-radius: 50%; color: var(--faint); transition: background-color 0.15s, color 0.15s; }
+.cf-pv-x:hover { background: var(--surface); color: var(--text); }
+.cf-pv-pane { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; background: #f1f3f6; border-block: 1px solid var(--line); }
+.cf-mail { padding: 20px 22px 24px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 0 0 1px rgb(16 24 40 / 0.05); }
+.cf-mail-subject { font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; overflow-wrap: anywhere; }
+.cf-mail-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; margin-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.cf-mail-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-ink); font-size: 0.875rem; font-weight: 650; letter-spacing: 0.02em; }
+.cf-mail-who { min-width: 0; }
+.cf-mail-from { font-size: 0.9375rem; overflow-wrap: anywhere; }
+.cf-mail-via { font-size: 0.8125rem; color: var(--faint); }
+.cf-mail-meta { font-size: 0.8125rem; color: var(--faint); overflow-wrap: anywhere; }
+.cf-mail-meta span { color: var(--muted); }
+.cf-mail-time { font-size: 0.8125rem; color: var(--faint); white-space: nowrap; }
+.cf-mail-body { margin-top: 16px; font-size: 0.9375rem; line-height: 1.65; color: #1f2937; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cf-pv-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 14px 22px 18px; }
+.cf-pv-actions .btn-outline { box-shadow: inset 0 0 0 1px #d6dae1; }
+@keyframes cf-pv-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .cf-pv[open] { animation: none; } }
+
+@media (max-width: 600px) {
+  .cf-card { border-radius: 20px; }
+  .cf-head { gap: 14px; padding: 18px; }
+  .cf-icon { width: 44px; height: 44px; border-radius: 13px; }
+  .cf-icon svg { width: 20px; height: 20px; }
+  .cf-title { font-size: 1.125rem; }
+  .cf-body { padding: 20px 18px 22px; }
+}
+@media (max-width: 479px) {                          /* Send + (i) on one line, Preview under them */
+  .cf-send { flex: 1; }
+  .cf-preview-btn { order: 3; flex-basis: 100%; justify-content: center; margin-left: 0; }
+  .cf-pv-top { padding: 18px 18px 14px; }
+  .cf-pv-pane { padding: 12px; }
+  .cf-mail { padding: 18px 16px 20px; }
+  .cf-pv-actions { padding: 12px 18px 16px; }
+  .cf-pv-actions { flex-direction: column-reverse; }   /* Send on top, Keep editing under it, both full width */
+  .cf-pv-actions .btn { width: 100%; }
+}
 
 /* "Copy" next to the email address */
 .contact-copy {

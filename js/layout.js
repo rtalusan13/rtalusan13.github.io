@@ -46,7 +46,7 @@
     // Until `endpoint` is filled in, the Contact page shows your email instead.
     contactForm: {
       endpoint: "https://formspree.io/f/mgakbndr",          // your Formspree form, e.g. "https://formspree.io/f/abcdwxyz"
-      hcaptchaSiteKey: "44788a3a-40b4-4b9c-95da-c6d65ca2e064",   // from hcaptcha.com (its secret goes in Formspree's form settings)
+      hcaptchaSiteKey: "65726872-ff7a-4e0e-8548-40de4732f7d0",   // from hcaptcha.com (its secret goes in Formspree's form settings)
       minLength: 20,         // characters; stops "hi" and accidental sends
       maxLength: 500,       // characters; about 3-4 solid paragraphs
       cooldownMinutes: 1,   // per browser: one message every 10 minutes...

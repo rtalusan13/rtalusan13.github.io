@@ -102,7 +102,7 @@ tags: Verification & validation, Systems integration, Problem-report triage
 - Research workarounds for hardware/software configuration-specific issues, sustaining pilot situational awareness for 350 aircraft
 
 ## University of Illinois Urbana-Champaign
-role: Undergraduate Teaching Assistant, ECE
+role: Undergraduate Teaching Assistant, ECE 120
 dates: Aug 2025 – Present
 logo: assets/logos/uiuc-block-i.png
 location: Champaign, IL
@@ -132,6 +132,25 @@ tags: MATLAB, Signal processing, Deep learning, Computer vision
 
 - Engineered MATLAB scripts for neuroscience research on mouse reactions and vocalizations, covering data pipelining, analog signal processing, deep-learning detection and classification, and refactoring of analysis toolboxes
 - Combined computer vision and digital signal processing to quantify and classify mouse vocalizations, to understand their behavioral relevance under disease conditions or exposure to health inhibitors
+
+## Computer-Based Testing Facility, UIUC
+role: Testing Center Supervisor
+dates: Aug 2025 - Mar 2026
+logo: assets/logos/uiuc-block-i.png
+location: Champaign, IL
+tags: Effective Communication, Time Management, Collaboration
+
+- Establish testing procedures clearly and calmly to students, serving as a reliable point of contact and contributing to a 99% on-time exam completion rate through effective collaboration and strong verbal communication skills
+
+## Domino's
+role: Customer Service Representative
+dates: Jun 2024 - Aug 2024
+location: Orland Hills, IL
+logo: assets/logos/dominos.jpeg
+tags: Fast-Paced Environment, Task Management, Problem Solving, Adaptability
+
+- Spearheaded daily operations as main cashier, processing over 200 customer orders, generating over $3000 in revenue daily, and collaborating with store management to streamline checkout processes for customer experience
+- Dispatched delivery drivers and reconciled order discrepancies to improve delivery efficiency, reducing average wait time by 15% and often among the top #10 ranked stores in Chicagoland in terms of service, production, and feedback
 
 ## APS Data Technologies
 role: Software Engineering Intern

@@ -146,7 +146,7 @@ tags: Effective Communication, Time Management, Collaboration
 role: Customer Service Representative
 dates: Jun 2024 - Aug 2024
 location: Orland Hills, IL
-logo: assets/logos/dominos.jpeg
+logo: assets/logos/dominos.png
 tags: Fast-Paced Environment, Task Management, Problem Solving, Adaptability
 
 - Spearheaded daily operations as main cashier, processing over 200 customer orders, generating over $3000 in revenue daily, and collaborating with store management to streamline checkout processes for customer experience

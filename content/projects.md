@@ -64,7 +64,7 @@ alt: Raphael standing beside his SoLoGUI research poster at a poster session
 summary: Parses raw LabVIEW data and batch-computes latency and accuracy metrics across 16 subjects, with a benchmarking framework and GUI for SNR threshold testing.
 tags: MATLAB, LabVIEW, Excel
 repo: https://github.com/rtalusan13/SoLoGUI
-links: [Try it on web!](sologui/?demo)
+links: [__Try it on web!__](sologui/?demo)
 featured: yes
 
 A MATLAB data pipeline and GUI for a sound-localization study, presented as a research poster.

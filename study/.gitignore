@@ -1,0 +1,3 @@
+# Your own decks and their images live in study/my-decks/.
+# This folder is ignored by git, so exam decks never reach the public repository or the live site.
+my-decks/

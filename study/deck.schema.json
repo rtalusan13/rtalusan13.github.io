@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rtalusan13.github.io/study/deck.schema.json",
+  "title": "Study deck",
+  "description": "A flashcard deck for the study page (study/index.html). See study/FORMAT.md for the rules in plain words.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "id",
+    "title",
+    "cards"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "study-deck"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "description": "Unique name for the deck. Importing a file with the same id updates that deck and keeps its progress.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "math": {
+          "description": "true: text between $...$ (inline) or $$...$$ (display) is drawn as LaTeX math.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/card"
+      }
+    },
+    "progress": {
+      "description": "Written by the study page when you export. Never write this by hand or with a chatbot.",
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "card": {
+      "type": "object",
+      "required": [
+        "id",
+        "front",
+        "back"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Unique within the deck, and never changed once used: progress is saved per card id.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "maxLength": 64
+        },
+        "front": {
+          "description": "The term or question. Plain text with \\n line breaks, '- ' bullets, **bold**, *italic*, `code`, ![alt](path-or-https-url) images, and $math$ when settings.math is true.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "back": {
+          "description": "The definition or answer, same formatting as front. Under 200 characters works best in the match game and test.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "tags": {
+          "description": "Topics for filtering, such as the lecture or unit.",
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "hint": {
+          "description": "Optional hint, shown on request on the question side.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    }
+  }
+}

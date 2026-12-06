@@ -1,0 +1,36 @@
+{
+  "format": "study-deck",
+  "version": 1,
+  "id": "import-check-images",
+  "title": "Import check: images",
+  "settings": {
+    "math": false
+  },
+  "cards": [
+    {
+      "id": "res",
+      "front": "![Resistor drawing](images/a-resistor.png)\nWhat component is this?",
+      "back": "A resistor",
+      "tags": [
+        "Parts"
+      ]
+    },
+    {
+      "id": "cap",
+      "front": "What does this symbol show?",
+      "back": "![Capacitor symbol](images/b-cap.svg)\nA capacitor",
+      "tags": [
+        "Parts"
+      ]
+    },
+    {
+      "id": "plain",
+      "front": "A card with no image",
+      "back": "Just text",
+      "tags": [
+        "Parts"
+      ]
+    }
+  ],
+  "description": "Import this folder (or deck.json plus its images) to see local images, and deck.json alone to see the missing-image notice."
+}

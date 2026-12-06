@@ -1,0 +1,10 @@
+{
+  "format": "study-deck",
+  "version": 1,
+  "id": "import-check-broken",
+  "title": "Import check: broken JSON",
+  "cards": [
+    { "id": "a", "front": "One", "back": "1" }
+    { "id": "b", "front": "Two", "back": "2" }
+  ]
+}

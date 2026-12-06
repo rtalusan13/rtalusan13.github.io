@@ -1,0 +1,149 @@
+# Study page
+
+A private study tool that lives inside the website at **/study/**: flashcards,
+learn, test and match, built from deck files you make with a chatbot. Nothing
+on the portfolio links to it and search engines are told not to list it.
+Everything you import and all your progress stay in your browser; nothing is
+uploaded.
+
+## Quick start
+
+- [ ] In Terminal, go to the website folder and start the preview server:
+      `cd ~/website && python3 dev/serve.py` (or double-click `dev/preview.command`).
+- [ ] Open http://localhost:8000/study/ (on the live site:
+      https://rtalusan13.github.io/study/ once you push).
+- [ ] Click **Load example decks**, open one, and try Flashcards, Learn, Test and Match.
+- [ ] Under each deck, turn on a backup (see "Keeping your progress safe").
+
+## Making a deck for an exam
+
+- [ ] Click **Copy chatbot prompt** on the deck list. (The same prompt is at
+      the bottom of `FORMAT.md`.)
+- [ ] Paste it into a chatbot, then paste your notes or slides underneath.
+      One unit or lecture per deck (about 30 to 80 cards) gives the best cards.
+- [ ] Save the chatbot's reply as a `.json` file in `study/my-decks/`, named
+      after the unit, for example `ece342-unit4.json`. You can save the whole
+      reply: the page finds the deck inside it. Or skip the file and use
+      **Paste text instead**.
+- [ ] Click **Import files** (or drag the file onto the page) and read the report:
+  - **Imported** with yellow notes: it worked, and the notes say what was
+    repaired (extra commas, LaTeX backslashes) or worth fixing.
+  - **Not imported**: the message gives the line and column of the problem.
+    Ask the chatbot to fix that spot, or fix it yourself.
+- [ ] Spot-check a few cards against your notes. A chatbot can be confidently wrong.
+
+**Images (optional).** Put image files in an `images` folder next to the deck
+and refer to them in the cards as `![description](images/file.png)`; a full
+https:// link works too. Import the folder that holds both (**Import a
+folder**, or drag it onto the page). If images are missing, the deck shows
+which ones; drop them on the page to add them.
+
+**Adding cards later.** Give the chatbot your current deck file and the new
+material, and tell it to keep every existing card id. Import the new file: the
+page updates the deck, keeps your progress, and tells you how many cards were
+added or removed.
+
+## Studying
+
+| Mode | What it does | Keys |
+|---|---|---|
+| Flashcards | Click or press Space to flip. Rating 1 Learning, 2 Familiar or 3 Mastered is optional and moves on. The summary offers to review what you didn't know. | Space, arrows, 1 2 3, H hint, F finish |
+| Learn | Cards you rate Learning come back after 2 others, Familiar after 5, until every card is Mastered. | same |
+| Test | Multiple choice from your own cards. A wrong answer marks the card Learning. Misses go straight to Learn. | 1 to 4, 0 don't know, Enter next |
+| Match | 6 terms and 6 definitions against the clock; each wrong pair adds 1 s. Best time is saved. | click or tap |
+
+- [ ] Use **Topic** to study one unit at a time (the tags on each card).
+- [ ] Use **Cards: Not mastered yet** once you've been through a deck once.
+- [ ] A good loop for each unit: Flashcards once, then Learn on "Not mastered
+      yet", then a Test, then Learn on the misses.
+- [ ] On a phone, the menus fold behind **Options**, and you swipe the card left or right.
+
+## Keeping your progress safe
+
+Progress lives in the browser you study in. Safari deletes a site's saved data
+after 7 days of browsing without visiting it, and other browsers can clear it
+too, so keep a copy:
+
+- [ ] **Chrome or Edge:** under a deck, click **Save progress to a file
+      automatically** and pick a file (for example in `study/my-decks/`).
+      Every change is saved into it. After you reopen the browser, click
+      **Resume** once to let it keep writing.
+- [ ] **Safari or Firefox:** tick **Download a backup after each session**. A
+      fresh copy lands in Downloads when you finish a session (Safari numbers
+      repeats, so clear old ones now and then).
+- [ ] **Anywhere:** **Export** downloads the deck with your progress. Import
+      that file on another computer or browser to pick up where you left off.
+      Image files aren't inside it, so copy the images folder along with it.
+
+## Publishing the page
+
+- [ ] Commit and push the `study` folder: `git add study && git commit -m "Study page" && git push`.
+- [ ] Your own decks in `study/my-decks/` stay on your computer: that folder is
+      ignored by git (see `study/.gitignore`), so they never reach the public
+      repository or the live site. Keep exam decks there, not anywhere else in
+      the website folder.
+- [ ] The live page starts empty for everyone; it only shows what you import
+      in that browser.
+
+## Where things are
+
+```text
+study/
+├── index.html            the page itself; loads the files below in order
+├── README.md             this guide (not published)
+├── FORMAT.md             the exact deck file format + the chatbot prompt
+├── deck.schema.json      the same format as a JSON Schema, for validators
+├── css/study.css         all styles (dark theme, plain on purpose)
+├── js/
+│   ├── settings.js       numbers and names you might want to change
+│   ├── core.js           helpers; saving decks (localStorage) and images (IndexedDB)
+│   ├── images.js         images in cards: importing, storing, showing
+│   ├── text.js           card formatting: bold, bullets, code, images, math
+│   ├── decks.js          reading deck files (and repairing them), import, export
+│   ├── backup.js         automatic backups
+│   ├── ui.js             pieces the study screens share (filters, mode tabs)
+│   ├── library.js        the deck list and importing
+│   ├── cards.js          Flashcards and Learn
+│   ├── test.js           Test
+│   ├── match.js          Match
+│   └── app.js            picks the screen from the address; loads last
+├── examples/             everything sample (loaded by "Load example decks")
+│   ├── example-electronic-circuits.json   math, tags, hints and an image
+│   ├── example-digital-logic.tsv          the quick tab-separated format
+│   ├── images/                            the example deck's image
+│   └── import-checks/                     files that show what import does
+│       ├── chatbot-reply.txt              a messy chatbot reply: imports with repairs
+│       ├── broken-missing-comma.json      fails, pointing at line 8, column 5
+│       └── image-deck/                    import the folder: deck + local images
+└── my-decks/             your own decks and images (private, ignored by git)
+```
+
+Every file in `js/` shares its functions through one object, `window.Study`,
+so the order in `index.html` matters: a file can use anything from the files
+above it. To poke at the page, open the browser console and try
+`Study.richHTML("**bold** and $x^2$", true)` or `Study.deckIds()`.
+
+**Common changes**
+
+- [ ] Rating names, how soon Learn repeats a card, test choices, match size and
+      penalty: `js/settings.js`.
+- [ ] Colors and sizes: the variables at the top of `css/study.css`.
+- [ ] Deck file rules: change `FORMAT.md`, `deck.schema.json` and
+      `normalize()` in `js/decks.js` together, so the chatbot, the schema and
+      the page agree.
+- [ ] After editing, refresh the page. The preview server always sends the
+      newest files; on the live site, the deploy tags each file with a version
+      so browsers fetch the new ones.
+
+## Troubleshooting
+
+- **Formulas show as plain `$...$` text:** the math library loads from the
+  internet (cdn.jsdelivr.net); check the connection and refresh.
+- **"Image not imported yet":** import the image files, or the folder that
+  holds the deck and its images.
+- **"Load example decks" fails:** open the page through the preview server or
+  the live site, not by double-clicking `index.html`.
+- **A deck shows the wrong cards after a chatbot rewrite:** card ids changed.
+  Ask the chatbot to keep the old ids, then import again.
+- **Storage is full:** export your decks, remove ones you're done with, and
+  keep images under about 1 MB each.

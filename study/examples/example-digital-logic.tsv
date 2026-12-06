@@ -1,0 +1,15 @@
+# title: Example: Digital logic basics
+# id: example-digital-logic
+# description: A sample tab-separated deck with no math.
+De Morgan's law (AND form)	NOT(A AND B) = (NOT A) OR (NOT B)	Boolean algebra
+De Morgan's law (OR form)	NOT(A OR B) = (NOT A) AND (NOT B)	Boolean algebra
+Universal gates	NAND and NOR: either one alone can build any logic function	Gates
+Half adder outputs	Sum = A XOR B\nCarry = A AND B	Arithmetic
+Full adder carry-out	Cout = AB + Cin(A XOR B)	Arithmetic
+Two's complement of a binary number	Invert every bit, then add 1	Number systems
+Range of an n-bit two's complement number	-2^(n-1) to 2^(n-1) - 1	Number systems
+Mealy vs Moore machine	Mealy: outputs depend on state and inputs\nMoore: outputs depend on state only	Sequential logic
+D flip-flop behavior	On the active clock edge, Q takes the value of D and holds it until the next edge	Sequential logic
+Setup time	How long the input must be stable before the clock edge	Timing
+Hold time	How long the input must stay stable after the clock edge	Timing
+Multiplexer with n select lines	Chooses 1 of 2^n inputs to pass to the output	Combinational logic

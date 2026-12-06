@@ -1,0 +1,18 @@
+Sure! Here is your deck:
+
+```json
+{
+  "format": "study-deck",
+  "version": 1,
+  "id": "import-check-sloppy-json",
+  "title": "Import check: sloppy chatbot JSON",
+  "settings": { "math": true },
+  "cards": [
+    { "id": "frac", "front": "Voltage divider", "back": "$V_{out} = V_{in}\frac{R_2}{R_1+R_2}$", "tags": ["Unit 1"] },
+    { "id": "theta", "front": "Angle symbol", "back": "$\theta$ and $\alpha$ and $\nu$", "tags": ["Unit 1"] },
+    { "id": "times", "front": "Scientific notation", "back": "$3\times10^8$ m/s, with a real line break:\nsecond line", "tags": ["Unit 2"], },
+  ],
+}
+```
+
+Let me know if you want more cards!

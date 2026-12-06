@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  STUDY PAGE (hidden): flashcards, learn, test and match from your own deck files.
+  Not linked from the portfolio and not indexed by search engines; open /study/.
+  How to use it and where everything lives: README.md in this folder.
+  Decks, images and progress are saved in the visitor's browser, never uploaded.
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0f13">
+  <title>Study</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='22' height='16' rx='3' fill='%232a3040'/%3E%3Crect x='7' y='10' width='22' height='16' rx='3' fill='%238ab4ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/study.css">
+  <!-- Load order matters: settings first, app last (see README.md, "Where things are"). -->
+  <script src="js/settings.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/images.js" defer></script>
+  <script src="js/text.js" defer></script>
+  <script src="js/decks.js" defer></script>
+  <script src="js/backup.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/library.js" defer></script>
+  <script src="js/cards.js" defer></script>
+  <script src="js/test.js" defer></script>
+  <script src="js/match.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <main id="app">
+    <noscript><p class="note">This page needs JavaScript.</p></noscript>
+  </main>
+  <div class="drop-overlay" hidden><p>Drop deck files to import</p></div>
+  <div class="toast" role="status" hidden></div>
+</body>
+</html>

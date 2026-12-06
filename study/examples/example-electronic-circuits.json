@@ -1,0 +1,170 @@
+{
+  "format": "study-deck",
+  "version": 1,
+  "id": "example-electronic-circuits",
+  "title": "Example: Electronic circuits basics",
+  "description": "A sample deck with math, an image, tags, hints and bullets. Delete it once your own decks are in.",
+  "settings": {
+    "math": true
+  },
+  "cards": [
+    {
+      "id": "nmos-sat",
+      "front": "NMOS saturation conditions",
+      "back": "- $V_{GS} > V_t$\n- $V_{DS} \\ge V_{GS} - V_t$, that is $V_{DS} \\ge V_{OV}$",
+      "tags": [
+        "MOSFETs"
+      ],
+      "hint": "Channel on, and pinched off at the drain end"
+    },
+    {
+      "id": "nmos-id-sat",
+      "front": "NMOS drain current in saturation (square law, ignoring channel-length modulation)",
+      "back": "$I_D = \\tfrac{1}{2}\\mu_n C_{ox}\\tfrac{W}{L}(V_{GS}-V_t)^2$",
+      "tags": [
+        "MOSFETs"
+      ]
+    },
+    {
+      "id": "mos-gm",
+      "front": "MOSFET transconductance $g_m$ (saturation)",
+      "back": "$g_m = \\mu_n C_{ox}\\tfrac{W}{L}V_{OV} = \\dfrac{2I_D}{V_{OV}}$",
+      "tags": [
+        "MOSFETs"
+      ],
+      "hint": "Slope of $I_D$ versus $V_{GS}$ at the bias point"
+    },
+    {
+      "id": "mos-ro",
+      "front": "MOSFET output resistance $r_o$",
+      "back": "$r_o = \\dfrac{1}{\\lambda I_D} = \\dfrac{V_A}{I_D}$",
+      "tags": [
+        "MOSFETs"
+      ],
+      "hint": "Comes from channel-length modulation"
+    },
+    {
+      "id": "mos-intrinsic-gain",
+      "front": "Intrinsic gain of a MOSFET",
+      "back": "$A_0 = g_m r_o = \\dfrac{2V_A}{V_{OV}}$",
+      "tags": [
+        "MOSFETs"
+      ]
+    },
+    {
+      "id": "bjt-ic",
+      "front": "BJT collector current in the active region",
+      "back": "$I_C = I_S\\, e^{V_{BE}/V_T}$, with $V_T \\approx 25\\text{ mV}$ at room temperature",
+      "tags": [
+        "BJTs"
+      ]
+    },
+    {
+      "id": "bjt-gm",
+      "front": "BJT transconductance $g_m$",
+      "back": "$g_m = \\dfrac{I_C}{V_T}$",
+      "tags": [
+        "BJTs"
+      ]
+    },
+    {
+      "id": "bjt-rpi",
+      "front": "BJT small-signal input resistance $r_\\pi$",
+      "back": "$r_\\pi = \\dfrac{\\beta}{g_m}$",
+      "tags": [
+        "BJTs"
+      ],
+      "hint": "Seen looking into the base"
+    },
+    {
+      "id": "cs-gain",
+      "front": "Common-source amplifier voltage gain",
+      "back": "$A_v = -g_m (R_D \\parallel r_o)$",
+      "tags": [
+        "Amplifiers"
+      ],
+      "hint": "Transconductance times the total resistance at the drain"
+    },
+    {
+      "id": "cs-degen-gain",
+      "front": "Common-source gain with source degeneration $R_S$ (ignoring $r_o$)",
+      "back": "$A_v \\approx -\\dfrac{g_m R_D}{1 + g_m R_S}$",
+      "tags": [
+        "Amplifiers"
+      ]
+    },
+    {
+      "id": "sf-gain",
+      "front": "Source follower (common drain): gain and output resistance, ignoring body effect",
+      "back": "- Gain $= \\dfrac{g_m R_L'}{1 + g_m R_L'}$, just under 1, where $R_L' = R_L \\parallel r_o$\n- $R_{out} \\approx 1/g_m$",
+      "tags": [
+        "Amplifiers"
+      ]
+    },
+    {
+      "id": "cg-rin",
+      "front": "Common-gate amplifier input resistance (ignoring $r_o$ and body effect)",
+      "back": "$R_{in} \\approx \\dfrac{1}{g_m}$",
+      "tags": [
+        "Amplifiers"
+      ]
+    },
+    {
+      "id": "active-load",
+      "front": "Why use a current-mirror (active) load?",
+      "back": "Its high small-signal resistance gives a large gain without a large resistor or DC drop.\n- Gain becomes $-g_m (r_{o1} \\parallel r_{o2})$",
+      "tags": [
+        "Amplifiers"
+      ]
+    },
+    {
+      "id": "diff-ad",
+      "front": "Differential pair with resistive loads: differential gain (differential output, ignoring $r_o$)",
+      "back": "$|A_d| = g_m R_D$",
+      "tags": [
+        "Amplifiers"
+      ]
+    },
+    {
+      "id": "cmrr",
+      "front": "Common-mode rejection ratio (CMRR)",
+      "back": "$\\text{CMRR} = \\dfrac{|A_d|}{|A_{cm}|}$, often given in dB as $20\\log_{10}\\dfrac{|A_d|}{|A_{cm}|}$",
+      "tags": [
+        "Amplifiers"
+      ]
+    },
+    {
+      "id": "miller",
+      "front": "Miller effect: input capacitance of an inverting stage with gain $-A$ and feedback capacitor $C_{gd}$",
+      "back": "$C_{in} = C_{gd}(1 + A)$\nThe feedback capacitor looks $(1+A)$ times larger at the input.",
+      "tags": [
+        "Frequency response"
+      ]
+    },
+    {
+      "id": "ft",
+      "front": "Unity-gain frequency $f_T$ of a MOSFET",
+      "back": "$f_T = \\dfrac{g_m}{2\\pi (C_{gs} + C_{gd})}$",
+      "tags": [
+        "Frequency response"
+      ]
+    },
+    {
+      "id": "dominant-pole",
+      "front": "Dominant-pole approximation",
+      "back": "If the lowest pole is far below every other pole and zero (about 4 times or more), the upper 3-dB frequency is approximately that pole.",
+      "tags": [
+        "Frequency response"
+      ]
+    },
+    {
+      "id": "rc-lowpass-bode",
+      "front": "![Bode magnitude plot of a first-order response](images/rc-lowpass-bode.svg)\nWhich first-order circuit has this magnitude response, and where is its corner?",
+      "back": "An RC low-pass filter: flat at 0 dB, then falling 20 dB per decade above $f_c = \\dfrac{1}{2\\pi RC}$, where it is 3 dB down.",
+      "tags": [
+        "Frequency response"
+      ],
+      "hint": "Look at which side of the corner the response is flat"
+    }
+  ]
+}

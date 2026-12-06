@@ -34,39 +34,42 @@
 .pj-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .pj-body { margin-top: clamp(22px, 4vw, 32px); }
 
-/* "repo:" link: GitHub logo, label + repo name, arrow (js/projects.js, repoButton) */
+/* "repo:" link: GitHub logo, label + repo name, arrow (js/projects.js, repoButton).
+   GitHub's own dark colors: #24292f button, #32383f on hover, #afb8c1 secondary text
+   (readable on both, at least 5.9:1). */
 .pj-repo {
   display: inline-flex;
   align-items: center;
   gap: 12px;
   padding: 7px 16px 7px 7px;
-  border: 1px solid var(--line);
+  border: 1px solid #24292f;
   border-radius: 9999px;
+  background: #24292f;
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.15);
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--ease-out);
+}
+.pj-repo-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: transparent; color: #fff; }
+.pj-repo-text { display: grid; line-height: 1.2; }
+.pj-repo-label { font-size: 0.875rem; font-weight: 600; }
+.pj-repo-path { font-size: 0.75rem; color: #afb8c1; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.pj-repo-arrow { color: #afb8c1; transition: transform 0.25s var(--ease-out), color 0.2s; }
+.pj-repo:hover { background: #32383f; border-color: #32383f; box-shadow: 0 10px 24px -12px rgb(15 23 42 / 0.45); transform: translateY(-1px); }
+.pj-repo:hover .pj-repo-arrow { color: #fff; transform: translate(2px, -2px); }
+.pj-repo:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+
+/* SoLoGUI's "Try it out!" button (the links: line in content/projects.md).
+   White with bold Illinois-blue text and the same thin gray edge, shadow and hover lift
+   the GitHub button used to have. */
+#sologui .pj-links a[href^="sologui/"] {
   background: #fff;
-  color: var(--text);
+  color: #13294B;
+  font-weight: 700;
+  border: 1px solid var(--line);
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
   transition: border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--ease-out);
 }
-.pj-repo-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #1f2328; color: #fff; }
-.pj-repo-text { display: grid; line-height: 1.2; }
-.pj-repo-label { font-size: 0.875rem; font-weight: 600; }
-.pj-repo-path { font-size: 0.75rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.pj-repo-arrow { color: var(--faint); transition: transform 0.25s var(--ease-out), color 0.2s; }
-.pj-repo:hover { border-color: #c9ced6; box-shadow: 0 10px 24px -12px rgb(15 23 42 / 0.35); transform: translateY(-1px); }
-.pj-repo:hover .pj-repo-arrow { color: var(--text); transform: translate(2px, -2px); }
-.pj-repo:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
-
-/* SoLoGUI's "Try the browser version" button (the links: line in content/projects.md).
-   Illinois orange with bold Illinois-blue text: 4.8:1 contrast. White text would be 3.0:1,
-   below the 4.5:1 minimum for text this size. */
-#sologui .pj-links a[href^="sologui/"] {
-  background: #FF5F05;
-  color: #13294B;
-  font-weight: 700;
-  box-shadow: none;
-  transition: box-shadow 0.25s, transform 0.25s var(--ease-out);
-}
-#sologui .pj-links a[href^="sologui/"]:hover { background: #FF5F05; box-shadow: 0 10px 24px -12px rgb(255 95 5 / 0.7); transform: translateY(-1px); }
+#sologui .pj-links a[href^="sologui/"]:hover { background: #fff; border-color: #c9ced6; box-shadow: 0 10px 24px -12px rgb(15 23 42 / 0.35); transform: translateY(-1px); }
 
 @media (min-width: 768px) {
   .pj-top { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 4vw, 48px); }

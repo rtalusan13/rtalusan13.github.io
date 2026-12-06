@@ -174,7 +174,9 @@ deck, ask it to **keep every existing card id** and add new ids for new cards.
 
 Progress (mastery levels, how often you saw each card, test results, study
 sessions and your best match time) is saved in your browser, on that device
-only. Imported image files are saved there too.
+only. Imported image files are saved there too. Decks loaded with **Load
+example decks** are the exception: they are never saved, and they disappear
+with their progress when you close the tab.
 
 * **Export** (below each deck) downloads the deck file with a `progress`
   section added. Import that file on another device or browser to carry your

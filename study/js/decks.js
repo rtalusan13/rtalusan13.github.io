@@ -275,7 +275,8 @@
 
   // Read one deck file's text and add or update its deck. Returns a report line.
   // base: the deck's web address, when it was fetched (lets its images load from the site).
-  function importText(text, filename, base) {
+  // example: true for "Load example decks": the deck lives in this tab only (see core.js).
+  function importText(text, filename, base, example) {
     let s = String(text).replace(/^﻿/, "").trim();
     // A chatbot reply pasted whole: use what's inside the first ``` block
     if (!/^[{[]/.test(s)) {
@@ -288,10 +289,16 @@
     const parsed = isJSON ? parseJSONDeck(s) : parseTSV(s, filename);
     const n = normalize(parsed.value, filename);
     const warnings = (parsed.fixes || parsed.warnings || []).concat(n.warnings);
-    const old = load(n.deck.id);
+    let old = load(n.deck.id);
     if (base) n.deck.base = base;
-    else if (old && old.deck.base) n.deck.base = old.deck.base;
     let message;
+    if (example) {
+      if (old && !old.example) return { ok: true, name: filename, message: '"' + n.deck.title + '" is already one of your saved decks, so the example copy was skipped.', warnings, id: n.deck.id };
+      save({ deck: n.deck, progress: old ? old.progress : emptyProgress(), prefs: old ? old.prefs : defaultPrefs(), added: now(), example: true });
+      return { ok: true, name: filename, message: 'Loaded example "' + n.deck.title + '": ' + plural(n.deck.cards.length, "card") + ". Not saved: it's gone when you close this tab.", warnings, id: n.deck.id };
+    }
+    if (old && old.example) old = null;              // your own import replaces an example copy (its progress isn't kept)
+    if (old && old.deck.base && !base) n.deck.base = old.deck.base;
     if (!old) {
       save({ deck: n.deck, progress: n.progress, prefs: defaultPrefs(), added: now() });
       message = 'Added "' + n.deck.title + '": ' + plural(n.deck.cards.length, "card") + ".";
@@ -308,8 +315,8 @@
     askPersist();
     return { ok: true, name: filename, message, warnings, id: n.deck.id };
   }
-  function tryImport(text, filename, base) {
-    try { return importText(text, filename, base); }
+  function tryImport(text, filename, base, example) {
+    try { return importText(text, filename, base, example); }
     catch (e) {
       if (!(e instanceof ImportError)) console.error(e);
       return { ok: false, name: filename, message: e instanceof ImportError ? e.message : "Couldn't read this file (" + e.message + ").", snippet: e.snippet };

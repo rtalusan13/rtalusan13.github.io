@@ -393,3 +393,8 @@ code { padding: 1px 5px; border-radius: 4px; background: rgb(255 255 255 / 0.08)
   body:has(.screen-head) .pagenav { display: none; }
   .flash { height: clamp(220px, 44vh, 420px); }
 }
+
+/* Example decks ("Load example decks"): labelled, and not saved */
+.tag-example { display: inline-block; margin-left: 10px; padding: 1px 8px; border: 1px solid rgb(181 156 255 / 0.4); border-radius: 99px; color: var(--accent-2); font-size: 0.6875rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 0.2em; }
+.example-note { margin-left: auto; color: var(--faint); }
+@media (max-width: 759px) { .example-note { margin-left: 0; } }

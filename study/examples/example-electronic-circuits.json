@@ -3,7 +3,7 @@
   "version": 1,
   "id": "example-electronic-circuits",
   "title": "Example: Electronic circuits basics",
-  "description": "A sample deck with math, an image, tags, hints and bullets. Delete it once your own decks are in.",
+  "description": "A sample deck with math, an image, tags, hints and bullets.",
   "settings": {
     "math": true
   },

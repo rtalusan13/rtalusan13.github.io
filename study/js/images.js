@@ -49,7 +49,7 @@
   const relPathOf = f => normPath(f.relPath || f.webkitRelativePath || f.name);
   // Store image files for the decks that mention them (matched by path, then by file name).
   async function storeImages(files, ids) {
-    const decks = ids.map(load).filter(Boolean).map(r => ({ deck: r.deck, refs: [...imageRefs(r.deck)] }));
+    const decks = ids.map(load).filter(r => r && !r.example).map(r => ({ deck: r.deck, refs: [...imageRefs(r.deck)] }));   // examples load their images from the site
     let stored = 0;
     const unmatched = [], tooBig = [], failed = [];
     for (const f of files) {

@@ -95,23 +95,48 @@
     };
   })();
 
-  const deckIds = () => (store.get("index") || []).filter(id => store.get("deck:" + id));
+  // Example decks ("Load example decks") are never saved with your own decks:
+  // they live in this tab's sessionStorage, so they last while you move between
+  // QuizDeck's pages and disappear, progress included, when the tab is closed.
+  const examples = {
+    mem: {},
+    get(id) { try { const v = sessionStorage.getItem(KEY + "example:" + id); return v ? JSON.parse(v) : null; } catch (_) { return this.mem[id] ? JSON.parse(this.mem[id]) : null; } },
+    set(rec) {
+      const s = JSON.stringify(rec), id = rec.deck.id;
+      try { sessionStorage.setItem(KEY + "example:" + id, s); sessionStorage.setItem(KEY + "examples", JSON.stringify([...new Set(this.ids().concat(id))])); }
+      catch (_) { this.mem[id] = s; }
+    },
+    del(id) {
+      try { sessionStorage.removeItem(KEY + "example:" + id); sessionStorage.setItem(KEY + "examples", JSON.stringify(this.ids().filter(x => x !== id))); } catch (_) { /* ignore */ }
+      delete this.mem[id];
+    },
+    ids() {
+      let list = [];
+      try { list = JSON.parse(sessionStorage.getItem(KEY + "examples")) || []; } catch (_) { /* blocked */ }
+      return [...new Set(list.concat(Object.keys(this.mem)))];
+    },
+  };
+  const savedIds = () => (store.get("index") || []).filter(id => store.get("deck:" + id));
+  const deckIds = () => { const own = savedIds(); return own.concat(examples.ids().filter(id => !own.includes(id) && examples.get(id))); };
   const defaultPrefs = () => ({ tag: "", show: "all", order: "deck", side: "front", testCount: "10", testDir: "back", autoDownload: false });
   const emptyProgress = () => ({ updated: null, cards: {}, sessions: [], bestMatch: null });
   function load(id) {
-    const rec = store.get("deck:" + id);
+    const rec = store.get("deck:" + id) || examples.get(id);
     if (!rec || !rec.deck) return null;
     rec.progress = Object.assign(emptyProgress(), rec.progress);
     rec.prefs = Object.assign(defaultPrefs(), rec.prefs);
     return rec;
   }
   function save(rec) {
+    if (rec.example) { examples.set(rec); return; }   // examples: this tab only, no backups
+    examples.del(rec.deck.id);                         // your own copy replaces an example with the same id
     store.set("deck:" + rec.deck.id, rec);
     const ids = store.get("index") || [];
     if (!ids.includes(rec.deck.id)) { ids.push(rec.deck.id); store.set("index", ids); }
     S.scheduleBackup(rec.deck.id);
   }
   function removeDeck(id) {
+    examples.del(id);
     store.del("deck:" + id);
     store.del("backup:" + id);
     store.set("index", (store.get("index") || []).filter(x => x !== id));
@@ -119,6 +144,19 @@
     idb.del("handles", id).catch(() => {});
     S.forgetHandle(id);
   }
+  // Earlier versions saved "Load example decks" decks like your own. Remove those
+  // (recognizable because they were loaded from this site's examples folder).
+  (function forgetSavedExamples() {
+    const folder = new URL("examples/", location.href).href;
+    savedIds().forEach(id => {
+      const rec = store.get("deck:" + id);
+      if (rec && rec.deck && typeof rec.deck.base === "string" && rec.deck.base.startsWith(folder)) {
+        store.del("deck:" + id);
+        store.del("backup:" + id);
+        store.set("index", (store.get("index") || []).filter(x => x !== id));
+      }
+    });
+  })();
   function cardProgress(rec, id) {
     return rec.progress.cards[id] || (rec.progress.cards[id] = { mastery: 0, seen: 0, history: [], lastStudied: null });
   }
@@ -129,5 +167,5 @@
   if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(v => { S.persisted = v; }).catch(() => {});
   const askPersist = () => { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(v => { S.persisted = v; }).catch(() => {}); };
 
-  Object.assign(S, { FORMAT, VERSION, KEY, app, now, mount, esc, str, txt, hash, slug, shuffle, plural, clock, ago, download, store, idb, deckIds, defaultPrefs, emptyProgress, load, save, removeDeck, cardProgress, mastery, askPersist });
+  Object.assign(S, { FORMAT, VERSION, KEY, app, now, mount, esc, str, txt, hash, slug, shuffle, plural, clock, ago, download, store, idb, examples, deckIds, defaultPrefs, emptyProgress, load, save, removeDeck, cardProgress, mastery, askPersist });
 })(window.Study);

@@ -21,6 +21,8 @@ nothing is uploaded.
 - [ ] Open http://localhost:8000/study/ (on the live site:
       https://rtalusan13.github.io/study/ once you push).
 - [ ] Click **Load example decks**, open one, and try Flashcards, Learn, Test and Match.
+      Examples are never saved: they last while the tab is open (moving between
+      QuizDeck's pages is fine) and disappear, with their progress, when you close it.
 - [ ] Skim the **Guide** (top of the page) once; it covers everything below in a shorter form.
 - [ ] Under each deck, turn on a backup (see "Keeping your progress safe").
 

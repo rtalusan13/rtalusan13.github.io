@@ -157,7 +157,7 @@
     return el("article", { class: "deck panel", "data-id": rec.deck.id, style: "--i:" + (i || 0) },
       el("div", { class: "deck-main" },
         el("div", { class: "deck-titlerow" },
-          el("h3", {}, el("a", { href: "#/cards/" + id }, rec.deck.title)),
+          el("h3", {}, el("a", { href: "#/cards/" + id }, rec.deck.title), rec.example ? el("span", { class: "tag-example" }, "Example") : null),
           el("span", { class: "pct" + (pct === 100 ? " full" : ""), title: pct + "% of cards mastered" }, pct + "%")),
         rec.deck.description ? el("p", { class: "muted" }, rec.deck.description) : null,
         el("p", { class: "meta small" }, meta),
@@ -172,7 +172,7 @@
         el("button", { class: "linkish", onclick: () => exportDeck(rec.deck.id), title: "Download this deck with your progress" }, "Export"),
         confirmBtn("Reset progress", "Click again to reset", () => { const r = load(rec.deck.id); r.progress = emptyProgress(); save(r); toast("Progress reset"); viewLibrary(); }),
         confirmBtn("Remove", "Click again to remove", () => { removeDeck(rec.deck.id); toast("Removed " + rec.deck.title); viewLibrary(); }),
-        backupControl(rec)));
+        rec.example ? el("span", { class: "example-note" }, "Example deck: not saved, gone when you close this tab") : backupControl(rec)));
   }
 
   /* ---------- Import results: small notices instead of a block on the page ---------- */
@@ -259,7 +259,7 @@
       try {
         const res = await fetch(path, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const r = tryImport(await res.text(), path.split("/").pop(), new URL(path, location.href).href);
+        const r = tryImport(await res.text(), path.split("/").pop(), new URL(path, location.href).href, true);   // examples: this tab only
         lines.push(r);
         if (r.ok) ids.push(r.id);
       } catch (e) {

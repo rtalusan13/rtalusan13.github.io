@@ -5,7 +5,7 @@
 # One-time setup on GitHub:
 #   Settings > Pages > Build and deployment > Source: "GitHub Actions"
 #
-# Not published: dev/, README files, _template.html, and hidden files
+# Not published: dev/ and sologui/dev/, README files, _template.html, and hidden files
 # (.git, .github, .gitignore, .DS_Store).
 
 name: Deploy site
@@ -35,7 +35,7 @@ jobs:
         run: |
           cp -a . "$RUNNER_TEMP/site"
           cd "$RUNNER_TEMP/site"
-          rm -rf dev _template.html LICENSE
+          rm -rf dev sologui/dev _template.html LICENSE
           find . -mindepth 1 -name '.*' -prune -exec rm -rf {} +
           find . -type f -name 'README*' -delete
           # Tag CSS/JS links with this deploy's id (style.css?v=1a2b3c4d), so

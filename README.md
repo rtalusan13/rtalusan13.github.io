@@ -38,6 +38,9 @@ css/projects.css, css/resume.css, css/journal.css, css/carousel.css   one per fe
 assets/images/          page images      assets/logos/   small logos for text
 image_carousel/         About carousel photos
 
+sologui/                SoLoGUI in the browser (its own README.md); linked from the SoLoGUI project.
+                        sologui/dev/ holds its checks and fix-list and isn't published
+
 dev/preview.command     Mac: double-click to preview the site
 dev/preview.bat         Windows: double-click to preview the site
 dev/serve.py            the preview server they run (stops the browser keeping old files)
@@ -58,8 +61,8 @@ that would still show on the live site.
 
 **Publishing:** pushing to `main` runs `.github/workflows/deploy.yml`, which copies the site
 files to GitHub Pages exactly as they are (no build step, no converting the .md files). The
-Actions tab shows each run; a green check means it's live about a minute later. `dev/`, this
-README, `_template.html` and hidden files aren't published.
+Actions tab shows each run; a green check means it's live about a minute later. `dev/`,
+`sologui/dev/`, README files, `_template.html` and hidden files aren't published.
 One-time setup (already done if the Actions tab shows a successful "Deploy site" run):
 GitHub > the repo > Settings > Pages > Build and deployment > Source: **GitHub Actions**.
 

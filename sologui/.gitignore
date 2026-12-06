@@ -1,0 +1,4 @@
+# Python cache from the checks in dev/tests
+__pycache__/
+# macOS Finder metadata
+.DS_Store

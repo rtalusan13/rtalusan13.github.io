@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  QUIZDECK: the About page. Its content is the plain HTML below; the nav bar and
+  footer come from js/shell.js, and the styles from css/base.css + css/pages.css.
+  Elements with data-reveal fade in as they scroll into view (style="--d:2" staggers them).
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0d12">
+  <title>About · QuizDeck</title>
+  <meta name="description" content="About QuizDeck by Raphael Talusan: why it exists, how to cite it, and the source code.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%238ab4ff'/%3E%3Cstop%20offset='1'%20stop-color='%23b59cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x='2.5'%20y='6'%20width='20'%20height='15'%20rx='3.5'%20fill='%232b3245'%20transform='rotate(-9%2012.5%2013.5)'/%3E%3Crect%20x='8.5'%20y='10.5'%20width='21'%20height='16'%20rx='3.5'%20fill='url(%23g)'/%3E%3Cpath%20d='M14%2018.6l2.7%202.7%205.6-5.8'%20fill='none'%20stroke='%230b1020'%20stroke-width='2.3'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/settings.js" defer></script>
+  <script src="js/shell.js" defer></script>
+</head>
+<body data-page="about">
+  <main id="main" class="page">
+    <header class="page-hero about-hero">
+      <p class="eyebrow">About</p>
+      <h1>About QuizDeck</h1>
+      <p class="lede">A small, private study tool: your own notes in, flashcards, learn, test and match out.</p>
+      <a class="author" href="https://rtalusan13.github.io/" data-reveal>
+        <img src="../assets/logo.png" alt="" width="52" height="52" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'author-initials',textContent:'RT'}))">
+        <span>
+          <b>Raphael Talusan</b>
+          <span class="muted">Computer Engineering, University of Illinois Urbana-Champaign</span>
+        </span>
+        <span class="go" aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <!-- ===================== Why ===================== -->
+    <!-- Edit this blurb freely: it's a first draft written from how you described the project. -->
+    <section class="section" id="why" aria-labelledby="why-h">
+      <h2 id="why-h" data-reveal>Why I made it</h2>
+      <div class="prose" data-reveal>
+        <p>I built QuizDeck while getting ready for my finals. I wanted the study modes I already relied on, like flashcards, a learn mode, quizzes and a matching game, but working from decks made out of my own course notes.</p>
+        <p>A chatbot can turn a lecture into solid flashcards in minutes. QuizDeck gives those cards a home: it imports them, fixes the usual formatting mistakes, tracks what I actually know, and keeps everything on my own computer, with no accounts and nothing uploaded.</p>
+        <p>It's also a small engineering project of its own: plain HTML, CSS and JavaScript, no frameworks, about a dozen small files, and a deck format simple enough for any chatbot to write.</p>
+      </div>
+    </section>
+
+    <!-- ===================== Cite ===================== -->
+    <section class="section" id="cite" aria-labelledby="cite-h">
+      <h2 id="cite-h" data-reveal>Cite this work</h2>
+      <p class="sub" data-reveal>If QuizDeck helped your studying or you build on it, please credit it. QuizDeck is free to use, change and share under the <a href="https://github.com/rtalusan13/rtalusan13.github.io/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>, as long as the copyright notice stays with it.</p>
+      <div class="cites">
+        <figure class="cite" data-reveal style="--d:1">
+          <figcaption>APA</figcaption>
+          <p id="cite-apa">Talusan, R. (2026). <i>QuizDeck</i> (Version 1.0) &#91;Computer software&#93;. https://rtalusan13.github.io/study/</p>
+          <button class="btn small-btn copy" data-copy-from="#cite-apa">Copy</button>
+        </figure>
+        <figure class="cite" data-reveal style="--d:2">
+          <figcaption>MLA</figcaption>
+          <p id="cite-mla">Talusan, Raphael. <i>QuizDeck</i>. Version 1.0, 2026, rtalusan13.github.io/study/.</p>
+          <button class="btn small-btn copy" data-copy-from="#cite-mla">Copy</button>
+        </figure>
+        <figure class="cite" data-reveal style="--d:3">
+          <figcaption>BibTeX</figcaption>
+<pre id="cite-bib">@software{talusan_quizdeck_2026,
+  author  = {Talusan, Raphael},
+  title   = {QuizDeck},
+  year    = {2026},
+  version = {1.0},
+  url     = {https://rtalusan13.github.io/study/},
+  license = {MIT}
+}</pre>
+          <button class="btn small-btn copy" data-copy-from="#cite-bib">Copy</button>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===================== Source ===================== -->
+    <section class="section" id="source" aria-labelledby="source-h">
+      <h2 id="source-h" data-reveal>Source code</h2>
+      <a class="repo" href="https://github.com/rtalusan13/rtalusan13.github.io/tree/main/study" target="_blank" rel="noopener" data-reveal>
+        <svg viewBox="0 0 16 16" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
+        <span>
+          <b>rtalusan13/rtalusan13.github.io</b>
+          <span class="muted">The <code>study</code> folder: the page, the deck format, and examples. MIT License.</span>
+        </span>
+        <span class="go" aria-hidden="true">↗</span>
+      </a>
+      <ul class="facts" data-reveal>
+        <li><b>Plain web code.</b> HTML, CSS and JavaScript in small files, no build step and no frameworks.</li>
+        <li><b>Private by design.</b> Decks, images and progress stay in your browser storage; there are no accounts and no tracking.</li>
+        <li><b>Open format.</b> Decks are JSON files with a published schema, so any chatbot or script can write them.</li>
+      </ul>
+    </section>
+
+    <!-- ===================== More work ===================== -->
+    <!-- To add a project: copy one <a class="work"> block below and change its link, title and line. -->
+    <section class="section" id="more" aria-labelledby="more-h">
+      <h2 id="more-h" data-reveal>More of my work</h2>
+      <div class="works">
+        <a class="work" href="https://rtalusan13.github.io/" data-reveal style="--d:1">
+          <span class="work-kicker">Portfolio</span>
+          <b>rtalusan13.github.io</b>
+          <span class="muted">Resume, projects and how to reach me.</span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="work" href="https://rtalusan13.github.io/projects.html" data-reveal style="--d:2">
+          <span class="work-kicker">Projects</span>
+          <b>Hardware and research projects</b>
+          <span class="muted">FPGA systems-on-chip, RTL design and RISC-V operating systems, with write-ups.</span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="work" href="https://github.com/rtalusan13/SoLoGUI" target="_blank" rel="noopener" data-reveal style="--d:3">
+          <span class="work-kicker">Research · MATLAB</span>
+          <b>SoLoGUI</b>
+          <span class="muted">A data pipeline and GUI for a sound-localization study.</span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="work" href="https://github.com/rtalusan13" target="_blank" rel="noopener" data-reveal style="--d:4">
+          <span class="work-kicker">GitHub</span>
+          <b>github.com/rtalusan13</b>
+          <span class="muted">All of my public code.</span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <div class="work soon" data-reveal style="--d:5">
+          <span class="work-kicker">Next</span>
+          <b>More tools on the way</b>
+          <span class="muted">New projects will be listed here.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Credits ===================== -->
+    <section class="section" id="credits" aria-labelledby="credits-h">
+      <h2 id="credits-h" data-reveal>Credits</h2>
+      <ul class="facts" data-reveal>
+        <li>Math is typeset with <a href="https://katex.org/" target="_blank" rel="noopener">KaTeX</a> (MIT License), loaded only for decks that use formulas.</li>
+        <li>The study modes follow the familiar flashcard-app pattern: flip and rate, adaptive repetition, multiple-choice tests and a timed matching game.</li>
+        <li>Designed and built by Raphael Talusan, 2026.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

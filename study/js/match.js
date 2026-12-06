@@ -13,7 +13,7 @@
     const rec = load(deckId);
     if (!rec) return notFound(deckId);
     const deck = rec.deck, prefs = rec.prefs;
-    document.title = "Match · " + deck.title;
+    document.title = deck.title + " · Match · QuizDeck";
     const stage = el("div", { class: "stage" });
     let raf = 0, t0 = 0, penalty = 0, mistakes = 0, done = 0, pairs = 0, selected = null, playing = false, session = null;
 

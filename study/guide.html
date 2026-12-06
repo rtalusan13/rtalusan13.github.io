@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  QUIZDECK: the Guide page. Its content is the plain HTML below; the nav bar and
+  footer come from js/shell.js, and the styles from css/base.css + css/pages.css.
+  Elements with data-reveal fade in as they scroll into view (style="--d:2" staggers them).
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Guide · QuizDeck</title>
+  <meta name="description" content="How to use QuizDeck: make a deck with a chatbot, import it, and study it four ways.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%238ab4ff'/%3E%3Cstop%20offset='1'%20stop-color='%23b59cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x='2.5'%20y='6'%20width='20'%20height='15'%20rx='3.5'%20fill='%232b3245'%20transform='rotate(-9%2012.5%2013.5)'/%3E%3Crect%20x='8.5'%20y='10.5'%20width='21'%20height='16'%20rx='3.5'%20fill='url(%23g)'/%3E%3Cpath%20d='M14%2018.6l2.7%202.7%205.6-5.8'%20fill='none'%20stroke='%230b1020'%20stroke-width='2.3'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/settings.js" defer></script>
+  <script src="js/shell.js" defer></script>
+</head>
+<body data-page="guide">
+  <main id="main" class="page">
+    <header class="page-hero">
+      <p class="eyebrow">Guide</p>
+      <h1>How to use QuizDeck</h1>
+      <p class="lede">From your course notes to a study session in a few minutes. Make a deck with any chatbot, import it, and study it four ways.</p>
+      <nav class="toc" aria-label="On this page">
+        <a href="#start">Get started</a>
+        <a href="#modes">Study modes</a>
+        <a href="#decks">Making good decks</a>
+        <a href="#images">Images</a>
+        <a href="#backups">Keeping progress safe</a>
+        <a href="#keys">Shortcuts</a>
+        <a href="#faq">Questions</a>
+      </nav>
+    </header>
+
+    <!-- ===================== 1. Get started ===================== -->
+    <section class="section" id="start" aria-labelledby="start-h">
+      <h2 id="start-h" data-reveal>Get started in three steps</h2>
+      <div class="cards3">
+        <article class="gcard" data-reveal style="--d:1">
+          <div class="demo demo-type" aria-hidden="true">
+            <div class="doc"><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span></div>
+            <span class="doc-tag">.json</span>
+          </div>
+          <p class="step-label">Step 1</p>
+          <h3>Make a deck</h3>
+          <p>Copy the prompt, paste it into any chatbot, then paste your notes or slides underneath. Save its reply as a <code>.json</code> file.</p>
+          <button class="btn primary small-btn" data-copy-prompt>Copy chatbot prompt</button>
+        </article>
+        <article class="gcard" data-reveal style="--d:2">
+          <div class="demo demo-drop" aria-hidden="true">
+            <span class="file"></span>
+            <span class="tray"></span>
+          </div>
+          <p class="step-label">Step 2</p>
+          <h3>Import it</h3>
+          <p>On the Decks page, click <b>Import a deck</b>, use <b>Paste a deck</b>, or drop the file anywhere. QuizDeck fixes common chatbot mistakes and tells you what it changed in a small notice.</p>
+        </article>
+        <article class="gcard" data-reveal style="--d:3">
+          <div class="demo demo-flip" aria-hidden="true">
+            <div class="dcard"><div class="dcard-in"><i>Term</i><i class="back">Definition</i></div></div>
+          </div>
+          <p class="step-label">Step 3</p>
+          <h3>Study</h3>
+          <p>Open the deck in Flashcards, Learn, Test or Match. Rate each card as you go, so QuizDeck knows what to show you again.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== 2. Study modes ===================== -->
+    <section class="section" id="modes" aria-labelledby="modes-h">
+      <h2 id="modes-h" data-reveal>Four ways to study</h2>
+      <p class="sub" data-reveal>Every mode can focus on one topic (the tags on your cards) or only on cards you haven't mastered yet. On a phone those menus fold behind <b>Options</b>.</p>
+      <div class="cards2">
+        <article class="gcard mode" data-reveal style="--d:1">
+          <div class="demo demo-flip" aria-hidden="true">
+            <div class="dcard"><div class="dcard-in"><i>Front</i><i class="back">Back</i></div></div>
+          </div>
+          <h3>Flashcards</h3>
+          <p>Click the card (or press Space) to flip it, then rate it: <b>1 Learning</b>, <b>2 Familiar</b> or <b>3 Mastered</b>. Rating is optional and moves you to the next card. At the end you can review only the cards you didn't know.</p>
+        </article>
+        <article class="gcard mode" data-reveal style="--d:2">
+          <div class="demo demo-learn" aria-hidden="true">
+            <span class="lc lc1"></span><span class="lc lc2"></span><span class="lc lc3"></span>
+            <span class="dots"><i></i><i></i><i></i></span>
+          </div>
+          <h3>Learn</h3>
+          <p>Cards you rate Learning come back after two others, and Familiar ones after five, until every card is Mastered. The best mode for cramming a unit.</p>
+        </article>
+        <article class="gcard mode" data-reveal style="--d:3">
+          <div class="demo demo-test" aria-hidden="true">
+            <span class="opt"></span><span class="opt right"></span><span class="opt"></span><span class="opt"></span>
+          </div>
+          <h3>Test</h3>
+          <p>Multiple choice built from your own cards, with wrong answers taken from other cards in the same topic. A miss marks the card Learning, and one click sends your misses to Learn.</p>
+        </article>
+        <article class="gcard mode" data-reveal style="--d:4">
+          <div class="demo demo-match" aria-hidden="true">
+            <span class="mt a"></span><span class="mt b"></span><span class="mt c"></span><span class="mt d"></span>
+          </div>
+          <h3>Match</h3>
+          <p>Six terms and six definitions against the clock. Each wrong pair adds a second. Your best time is saved per deck.</p>
+        </article>
+      </div>
+      <div class="routine panel" data-reveal>
+        <h3>A good routine for each unit</h3>
+        <ol>
+          <li>Go through the unit once in <b>Flashcards</b>, rating every card.</li>
+          <li>Switch to <b>Learn</b> with <b>Cards: Not mastered yet</b> until everything is green.</li>
+          <li>Take a <b>Test</b> on the unit.</li>
+          <li>Send the misses to <b>Learn</b>, then play <b>Match</b> for speed.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== 3. Decks ===================== -->
+    <section class="section" id="decks" aria-labelledby="decks-h">
+      <h2 id="decks-h" data-reveal>Making good decks</h2>
+      <div class="two" data-reveal>
+        <div>
+          <ul class="ticks">
+            <li><b>One unit or lecture per deck</b>, about 30 to 80 cards.</li>
+            <li><b>One fact per card</b>, with short answers (under about 200 characters work best in Match and Test).</li>
+            <li><b>Tag every card</b> with its unit, so you can study one part of the exam at a time.</li>
+            <li><b>Check a few cards</b> against your notes. Chatbots can be confidently wrong.</li>
+            <li><b>Adding cards later:</b> give the chatbot your current file and new notes, and ask it to keep every card id. Import the new file and your progress carries over.</li>
+          </ul>
+          <p class="small muted">Keep your own deck files in the <code>study/my-decks</code> folder of the website. Git ignores it, so they stay private.</p>
+          <p class="links"><a class="btn small-btn" href="FORMAT.md" target="_blank" rel="noopener">Full file format</a> <button class="btn small-btn" data-copy-prompt>Copy chatbot prompt</button></p>
+        </div>
+        <figure class="codefig">
+          <figcaption>A deck file, shortened</figcaption>
+<pre class="code"><code>{
+  "format": "study-deck",
+  "version": 1,
+  "id": "ece342-unit4",
+  "title": "ECE 342: Unit 4",
+  "settings": { "math": true },
+  "cards": [
+    {
+      "id": "cs-gain",
+      "front": "Common-source gain",
+      "back": "$A_v = -g_m R_D$",
+      "tags": ["Unit 4"]
+    }
+  ]
+}</code></pre>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===================== 4. Images ===================== -->
+    <section class="section" id="images" aria-labelledby="images-h">
+      <h2 id="images-h" data-reveal>Images on cards</h2>
+      <div class="panel prose" data-reveal>
+        <p>Write <code>![Bode plot of the amplifier](images/amp-bode.png)</code> anywhere in a card, or use a full <code>https://</code> link instead of the path.</p>
+        <p>Keep the image files in an <code>images</code> folder next to the deck, then import the folder that holds both (<b>Import a folder</b>, or drag it onto the page). If something is missing, the deck lists it, and you can drop the missing images on the page later.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. Backups ===================== -->
+    <section class="section" id="backups" aria-labelledby="backups-h">
+      <h2 id="backups-h" data-reveal>Keeping your progress safe</h2>
+      <p class="sub" data-reveal>Progress lives in the browser you study in, and nothing is uploaded. Safari clears a site's saved data after seven days without a visit, so keep a copy.</p>
+      <div class="cards3">
+        <article class="gcard" data-reveal style="--d:1">
+          <p class="step-label">Chrome or Edge</p>
+          <h3>Auto-save to a file</h3>
+          <p>Under a deck, click <b>Save progress to a file automatically</b> and pick a file. Every change is saved into it. After restarting the browser, click <b>Resume</b> once.</p>
+        </article>
+        <article class="gcard" data-reveal style="--d:2">
+          <p class="step-label">Safari or Firefox</p>
+          <h3>Backup after each session</h3>
+          <p>Tick <b>Download a backup after each session</b> under a deck. A fresh copy lands in Downloads when you finish.</p>
+        </article>
+        <article class="gcard" data-reveal style="--d:3">
+          <p class="step-label">Anywhere</p>
+          <h3>Export and import</h3>
+          <p><b>Export</b> downloads the deck with your progress. Import it on another computer to pick up where you left off. Bring the images folder along too.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== 6. Shortcuts ===================== -->
+    <section class="section" id="keys" aria-labelledby="keys-h">
+      <h2 id="keys-h" data-reveal>Keyboard shortcuts</h2>
+      <div class="panel table-wrap" data-reveal>
+        <table class="keys-table">
+          <thead><tr><th scope="col">Mode</th><th scope="col">Keys</th></tr></thead>
+          <tbody>
+            <tr><td>Flashcards and Learn</td><td><kbd>Space</kbd> flip · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> rate · <kbd>H</kbd> hint · <kbd>F</kbd> finish</td></tr>
+            <tr><td>Test</td><td><kbd>1</kbd> to <kbd>4</kbd> choose · <kbd>0</kbd> don't know · <kbd>Enter</kbd> next</td></tr>
+            <tr><td>On a phone</td><td>Tap to flip, swipe the card left or right to move</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 7. Questions ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h" data-reveal>Questions</h2>
+      <div class="faq" data-reveal>
+        <details>
+          <summary>Can anyone else see my decks?</summary>
+          <p>No. Decks and progress are stored in your own browser. The page itself is public at its address, but it starts empty for everyone.</p>
+        </details>
+        <details>
+          <summary>Formulas show up as plain $...$ text</summary>
+          <p>Math is drawn by a small library loaded from the internet. Check your connection and refresh. The deck also needs <code>"math": true</code> in its settings.</p>
+        </details>
+        <details>
+          <summary>A card says "Image not imported yet"</summary>
+          <p>Import the image file, or the folder that holds the deck and its images. File names must match the paths in the deck.</p>
+        </details>
+        <details>
+          <summary>The chatbot rewrote my deck and my progress disappeared</summary>
+          <p>Progress is saved per card id. Ask the chatbot to keep the old ids exactly, then import the file again.</p>
+        </details>
+        <details>
+          <summary>"Load example decks" doesn't work</summary>
+          <p>Open QuizDeck through the website (or the local preview server), not by double-clicking the file on your computer.</p>
+        </details>
+        <details>
+          <summary>The browser says storage is full</summary>
+          <p>Export the decks you want to keep, remove ones you're done with, and keep images under about 1 MB each.</p>
+        </details>
+      </div>
+    </section>
+
+    <aside class="cta" data-reveal>
+      <div>
+        <h2>Ready to study?</h2>
+        <p class="muted">Your decks are one click away. New here? Start with the example decks.</p>
+      </div>
+      <a class="btn primary big" href="./">Open QuizDeck</a>
+    </aside>
+  </main>
+</body>
+</html>

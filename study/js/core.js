@@ -4,6 +4,7 @@
 // =========================================================
 (function (S) {
   "use strict";
+  const { el, toast } = S;                           // from shell.js
 
   const FORMAT = "study-deck";
   const VERSION = 1;
@@ -14,19 +15,6 @@
   /* =========================================================
      Small helpers
      ========================================================= */
-  // el("button", { class: "btn", onclick: fn }, "Text", childNode, ...)
-  function el(tag, props, ...kids) {
-    const n = document.createElement(tag);
-    for (const [k, v] of Object.entries(props || {})) {
-      if (v == null || v === false) continue;
-      if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
-      else if (k === "class") n.className = v;
-      else if (k === "text") n.textContent = v;
-      else n.setAttribute(k, v === true ? "" : v);
-    }
-    for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : String(kid));
-    return n;
-  }
   const mount = (...nodes) => app.replaceChildren(...nodes.flat().filter(n => n != null && n !== false));   // skips empty slots
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const str = v => (typeof v === "string" ? v.trim() : "");
@@ -51,13 +39,6 @@
     if (s < 3600) return Math.floor(s / 60) + " min ago";
     if (s < 86400) return Math.floor(s / 3600) + " h ago";
     return plural(Math.floor(s / 86400), "day") + " ago";
-  }
-  function toast(msg) {
-    const t = document.querySelector(".toast");
-    t.textContent = msg;
-    t.hidden = false;
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => { t.hidden = true; }, 3000);
   }
   function download(name, text) {
     const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: name });
@@ -148,5 +129,5 @@
   if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(v => { S.persisted = v; }).catch(() => {});
   const askPersist = () => { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(v => { S.persisted = v; }).catch(() => {}); };
 
-  Object.assign(S, { FORMAT, VERSION, KEY, app, now, el, mount, esc, str, txt, hash, slug, shuffle, plural, clock, ago, toast, download, store, idb, deckIds, defaultPrefs, emptyProgress, load, save, removeDeck, cardProgress, mastery, askPersist });
+  Object.assign(S, { FORMAT, VERSION, KEY, app, now, mount, esc, str, txt, hash, slug, shuffle, plural, clock, ago, download, store, idb, deckIds, defaultPrefs, emptyProgress, load, save, removeDeck, cardProgress, mastery, askPersist });
 })(window.Study);

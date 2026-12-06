@@ -1,5 +1,5 @@
 // =========================================================
-// STUDY PAGE SETTINGS: numbers and names you might want to change.
+// QUIZDECK SETTINGS: names, links and numbers you might want to change.
 // Loaded first. Every other file in js/ reads these (and shares its own
 // functions) through one object, window.Study.
 // =========================================================
@@ -26,7 +26,14 @@ window.Study = {
     js: ["https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js", "sha384-cMkvdD8LoxVzGF/RPUKAcvmm49FQ0oxwDF3BGKtDXcEc+T1b2N+teh/OJfpU0jr6"],
     auto: ["https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js", "sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh"],
   };
+  const BRAND = {                                    // names and links in the nav bar, footer and About page
+    app: "QuizDeck",
+    author: "Raphael Talusan",
+    authorUrl: "https://rtalusan13.github.io/",      // your name (top right) links here
+    authorMark: "../assets/logo.png",                 // small round image beside your name; "" shows your initials
+    repo: "https://github.com/rtalusan13/rtalusan13.github.io",
+  };
   const EXAMPLES = ["examples/example-electronic-circuits.json", "examples/example-digital-logic.tsv"];
 
-  Object.assign(S, { LEVELS, LEARN_GAP, TEST_CHOICES, MATCH_PAIRS, MATCH_PENALTY, IDLE_CAP, IMAGE_MAX_MB, KATEX, EXAMPLES });
+  Object.assign(S, { BRAND, LEVELS, LEARN_GAP, TEST_CHOICES, MATCH_PAIRS, MATCH_PENALTY, IDLE_CAP, IMAGE_MAX_MB, KATEX, EXAMPLES });
 })(window.Study);

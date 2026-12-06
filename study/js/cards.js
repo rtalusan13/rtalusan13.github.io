@@ -16,7 +16,7 @@
     const rec = load(deckId);
     if (!rec) return notFound(deckId);
     const deck = rec.deck, prefs = rec.prefs;
-    document.title = (learn ? "Learn · " : "Flashcards · ") + deck.title;
+    document.title = deck.title + (learn ? " · Learn" : " · Flashcards") + " · QuizDeck";
     const tick = activityClock();
     let queue = [], i = 0, flipped = false, session = null, rated = {}, viewed = new Set(), reviewIds = null, busy = false;
     let goal = 0, done = new Set(), attempts = { 1: 0, 2: 0, 3: 0 };

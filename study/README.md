@@ -1,10 +1,18 @@
-# Study page
+# QuizDeck
 
-A private study tool that lives inside the website at **/study/**: flashcards,
-learn, test and match, built from deck files you make with a chatbot. Nothing
-on the portfolio links to it and search engines are told not to list it.
-Everything you import and all your progress stay in your browser; nothing is
-uploaded.
+QuizDeck is a private study tool by Raphael Talusan that lives inside the
+website at **/study/**: flashcards, learn, test and match, built from deck
+files you make with a chatbot. It has three pages, linked from its own nav bar:
+
+| Page | File | What's on it |
+|---|---|---|
+| Decks | `index.html` | Import decks, your deck list, and the four study modes |
+| Guide | `guide.html` | How to use it, with small animated demos |
+| About | `about.html` | Why it exists, how to cite it, source code, your other work |
+
+Nothing on the portfolio links to QuizDeck and search engines are told not to
+list it. Everything you import and all your progress stay in your browser;
+nothing is uploaded.
 
 ## Quick start
 
@@ -13,23 +21,26 @@ uploaded.
 - [ ] Open http://localhost:8000/study/ (on the live site:
       https://rtalusan13.github.io/study/ once you push).
 - [ ] Click **Load example decks**, open one, and try Flashcards, Learn, Test and Match.
+- [ ] Skim the **Guide** (top of the page) once; it covers everything below in a shorter form.
 - [ ] Under each deck, turn on a backup (see "Keeping your progress safe").
 
 ## Making a deck for an exam
 
-- [ ] Click **Copy chatbot prompt** on the deck list. (The same prompt is at
-      the bottom of `FORMAT.md`.)
+- [ ] Click **Copy chatbot prompt** on the Decks page or the Guide. (The same
+      prompt is at the bottom of `FORMAT.md`.)
 - [ ] Paste it into a chatbot, then paste your notes or slides underneath.
       One unit or lecture per deck (about 30 to 80 cards) gives the best cards.
 - [ ] Save the chatbot's reply as a `.json` file in `study/my-decks/`, named
       after the unit, for example `ece342-unit4.json`. You can save the whole
-      reply: the page finds the deck inside it. Or skip the file and use
-      **Paste text instead**.
-- [ ] Click **Import files** (or drag the file onto the page) and read the report:
-  - **Imported** with yellow notes: it worked, and the notes say what was
-    repaired (extra commas, LaTeX backslashes) or worth fixing.
-  - **Not imported**: the message gives the line and column of the problem.
-    Ask the chatbot to fix that spot, or fix it yourself.
+      reply: QuizDeck finds the deck inside it. Or skip the file and use
+      **Paste a deck**.
+- [ ] Click **Import a deck** (or drag the file onto the page) and glance at
+      the small notice in the corner:
+  - **Green dot:** imported.
+  - **Yellow dot:** imported, with notes on what was repaired (extra commas,
+    LaTeX backslashes) or worth fixing. Click "notes" to read them.
+  - **Red dot:** not imported. It gives the line and column of the problem;
+    ask the chatbot to fix that spot, or fix it yourself.
 - [ ] Spot-check a few cards against your notes. A chatbot can be confidently wrong.
 
 **Images (optional).** Put image files in an `images` folder next to the deck
@@ -89,13 +100,19 @@ too, so keep a copy:
 
 ```text
 study/
-├── index.html            the page itself; loads the files below in order
-├── README.md             this guide (not published)
+├── index.html            the Decks page and study modes; loads the js files in order
+├── guide.html            the Guide page (plain HTML)
+├── about.html            the About page: blurb, citation, links (plain HTML)
+├── README.md             this file (not published)
 ├── FORMAT.md             the exact deck file format + the chatbot prompt
 ├── deck.schema.json      the same format as a JSON Schema, for validators
-├── css/study.css         all styles (dark theme, plain on purpose)
+├── css/
+│   ├── base.css          shared by all pages: colors, buttons, nav bar, notices, animations
+│   ├── app.css           the Decks page and the study modes
+│   └── pages.css         the Guide and About pages, including the little demos
 ├── js/
-│   ├── settings.js       numbers and names you might want to change
+│   ├── settings.js       names, links and numbers you might want to change
+│   ├── shell.js          nav bar, footer, notices, copy buttons (every page)
 │   ├── core.js           helpers; saving decks (localStorage) and images (IndexedDB)
 │   ├── images.js         images in cards: importing, storing, showing
 │   ├── text.js           card formatting: bold, bullets, code, images, math
@@ -119,7 +136,7 @@ study/
 ```
 
 Every file in `js/` shares its functions through one object, `window.Study`,
-so the order in `index.html` matters: a file can use anything from the files
+so the order of the script tags matters: a file can use anything from the files
 above it. To poke at the page, open the browser console and try
 `Study.richHTML("**bold** and $x^2$", true)` or `Study.deckIds()`.
 
@@ -127,7 +144,14 @@ above it. To poke at the page, open the browser console and try
 
 - [ ] Rating names, how soon Learn repeats a card, test choices, match size and
       penalty: `js/settings.js`.
-- [ ] Colors and sizes: the variables at the top of `css/study.css`.
+- [ ] Your name, portfolio link, the image beside your name and the repo link
+      (nav bar and footer): `BRAND` in `js/settings.js`.
+- [ ] The About page (why you made it, citation, links to your other work):
+      edit `about.html` directly. To add a project, copy one of the
+      `<a class="work">` blocks.
+- [ ] The Guide's text: `guide.html`.
+- [ ] Colors: the variables at the top of `css/base.css` (`--accent`,
+      `--accent-2` and `--grad` are the blue-violet brand colors).
 - [ ] Deck file rules: change `FORMAT.md`, `deck.schema.json` and
       `normalize()` in `js/decks.js` together, so the chatbot, the schema and
       the page agree.

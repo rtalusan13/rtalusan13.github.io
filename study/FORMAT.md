@@ -1,7 +1,7 @@
-# Study deck file format (version 1)
+# QuizDeck file format (study-deck, version 1)
 
-The study page (`study/index.html`) turns a deck file into flashcards and a
-match game. This file is the exact specification. Give it, or just the prompt
+QuizDeck (`study/index.html`) turns a deck file into flashcards, learn, test
+and match. This file is the exact specification. Give it, or just the prompt
 at the bottom, to a chatbot along with your notes and it will produce a file
 the page can import.
 

@@ -15,7 +15,7 @@
     const rec = load(deckId);
     if (!rec) return notFound(deckId);
     const deck = rec.deck, prefs = rec.prefs;
-    document.title = "Test · " + deck.title;
+    document.title = deck.title + " · Test · QuizDeck";
     const tick = activityClock();
     const stage = el("div", { class: "stage" });
     let qs = [], k = 0, score = 0, answered = false, session = null, missed = [], autoNext = 0;

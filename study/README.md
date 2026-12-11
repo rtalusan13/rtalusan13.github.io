@@ -1,3 +1,8 @@
+# Change ideas:
+- allow user to make modifications in the website to the cards/definitions
+- allow for searching for terms, or diplaying a term list page when clicking the deck title in main screen (new deck landing page). piggybacks off the idea of editing terms easily
+- allow user to also delete terms, possibly with providing an optional reason
+
 # QuizDeck
 
 QuizDeck is a private study tool by Raphael Talusan that lives inside the

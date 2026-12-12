@@ -1,8 +1,3 @@
-# Change ideas:
-- allow user to make modifications in the website to the cards/definitions
-- allow for searching for terms, or diplaying a term list page when clicking the deck title in main screen (new deck landing page). piggybacks off the idea of editing terms easily
-- allow user to also delete terms, possibly with providing an optional reason
-
 # QuizDeck
 
 QuizDeck is a private study tool by Raphael Talusan that lives inside the
@@ -56,16 +51,52 @@ https:// link works too. Import the folder that holds both (**Import a
 folder**, or drag it onto the page). If images are missing, the deck shows
 which ones; drop them on the page to add them.
 
-**Adding cards later.** Give the chatbot your current deck file and the new
+**Adding cards later.** Give the chatbot your current deck file (Export it
+first, so it includes your edits and the cards you deleted) and the new
 material, and tell it to keep every existing card id. Import the new file: the
 page updates the deck, keeps your progress, and tells you how many cards were
-added or removed.
+added or removed. Your changes on the page survive the import (see "Editing
+cards").
+
+## Editing cards
+
+Click a deck's title (or the **Terms** tab on any study screen) to open its
+deck page: every card in one list.
+
+- [ ] **Search:** type in the box (press `/` to jump there). It looks through
+      fronts, backs, hints and topics, ignores case and accents, and every word
+      you type must appear. **Topic** and **Cards** narrow it further, and
+      **Study these** starts Flashcards or Learn on just the cards it found.
+- [ ] **Edit:** fix a front, back, hint or topics. "Preview and formatting"
+      shows how the card will look, math included. `Ctrl`/`⌘` + `Enter` saves,
+      `Esc` cancels. Progress stays with the card.
+- [ ] **Edit while studying:** in Flashcards or Learn, press `E` (or click
+      **Edit this card**) to fix the card in front of you without leaving.
+- [ ] **Add card:** adds a card at the end of the deck (with the topic you have
+      picked, if any).
+- [ ] **Delete:** asks for an optional reason (one click for the common ones:
+      wrong, duplicate, not on the exam, too easy). The card moves to **Deleted
+      cards** at the bottom of the deck page, where **Restore** puts it back
+      with its progress.
+
+What happens when you import the deck file again after changing it here:
+
+| You did this on the page | The file you import | Result |
+|---|---|---|
+| Deleted a card | still has it | It stays deleted (the notice says so). |
+| Edited a card | still has the old text | Your edit is kept. |
+| Edited a card | changed that card too | The file's version wins (the notice names it). |
+| Added a card | doesn't have it | Your card is kept. |
+
+**Export** (and the automatic backup file) includes your edits, the cards you
+added, and the deleted cards with their reasons in a `"removed"` list, so a
+chatbot updating the deck knows not to add them back.
 
 ## Studying
 
 | Mode | What it does | Keys |
 |---|---|---|
-| Flashcards | Click or press Space to flip. Rating 1 Learning, 2 Familiar or 3 Mastered is optional and moves on. The summary offers to review what you didn't know. | Space, arrows, 1 2 3, H hint, F finish |
+| Flashcards | Click or press Space to flip. Rating 1 Learning, 2 Familiar or 3 Mastered is optional and moves on. The summary offers to review what you didn't know. | Space, arrows, 1 2 3, H hint, E edit, F finish |
 | Learn | Cards you rate Learning come back after 2 others, Familiar after 5, until every card is Mastered. | same |
 | Test | Multiple choice from your own cards. A wrong answer marks the card Learning. Misses go straight to Learn. | 1 to 4, 0 don't know, Enter next |
 | Match | 6 terms and 6 definitions against the clock; each wrong pair adds 1 s. Best time is saved. | click or tap |
@@ -126,7 +157,9 @@ study/
 │   ├── decks.js          reading deck files (and repairing them), import, export
 │   ├── backup.js         automatic backups
 │   ├── ui.js             pieces the study screens share (filters, mode tabs)
+│   ├── edit.js           editing, adding, deleting and restoring cards; the card form
 │   ├── library.js        the deck list and importing
+│   ├── deck.js           the deck page: every card, search, edit, Deleted cards
 │   ├── cards.js          Flashcards and Learn
 │   ├── test.js           Test
 │   ├── match.js          Match

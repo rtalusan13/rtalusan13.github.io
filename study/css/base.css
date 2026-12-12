@@ -14,7 +14,7 @@
   --line-2: #323a4c;
   --text: #e8eaf0;
   --muted: #a4acbb;
-  --faint: #6f788b;
+  --faint: #7d869a;                  /* 4.5:1 or better on every panel */
   --accent: #8ab4ff;                 /* blue */
   --accent-2: #b59cff;               /* violet */
   --accent-ink: #0a0f1f;             /* text on accent */
@@ -152,6 +152,7 @@ code { padding: 1px 5px; border-radius: 4px; background: rgb(255 255 255 / 0.08)
 .site-foot b { color: var(--muted); }
 .site-foot a { color: var(--muted); text-decoration: none; }
 .site-foot a:hover { color: var(--text); }
+.site-foot p > a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }   /* links inside the sentence stand out without color alone */
 .foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 
 /* ---------- Notices (notify / toast in js/shell.js) ---------- */

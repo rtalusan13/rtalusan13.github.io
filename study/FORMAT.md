@@ -56,6 +56,7 @@ A machine-checkable version of the JSON rules is in `study/deck.schema.json`
 | `description` | no | string | Up to 500 characters. |
 | `settings` | no | object | Only one setting so far: `"math"` (`true` or `false`, default `false`). See section 3. |
 | `cards` | yes | array | 1 to 2000 card objects, in the order you want to study them. |
+| `removed` | no | array | **Written by the study page** when you export: cards you deleted on the page, each with its `id`, `front`, `back` (and `tags`, `hint`), an optional `reason` and the date in `removed`. Importing the file keeps those cards out of the deck. A chatbot updating the deck must copy this list unchanged and never add those cards back. |
 | `progress` | no | object | **Written only by the study page** when you export. Never write it by hand or with a chatbot. |
 
 No other top-level fields are allowed.
@@ -170,6 +171,11 @@ replaces the cards and keeps progress for every card id that still exists, then
 tells you how many cards were added and removed. So when a chatbot extends your
 deck, ask it to **keep every existing card id** and add new ids for new cards.
 
+Changes you made on the page survive the import: cards you deleted stay
+deleted, your edits are kept unless the new file changed the same card, and
+cards you added stay. Give the chatbot an **exported** copy of the deck, so it
+starts from your edits and sees the `removed` list.
+
 ## 8. What the page saves
 
 Progress (mastery levels, how often you saw each card, test results, study
@@ -224,8 +230,9 @@ EXACT FORMAT (study-deck, version 1):
 RULES
 1. Valid JSON only: double quotes, no comments, no trailing commas.
 2. Allowed top-level fields: format, version, id, title, description, settings,
-   cards. Allowed card fields: id, front, back, tags, hint. Nothing else, and
-   never a "progress" field.
+   cards, removed. Allowed card fields: id, front, back, tags, hint. Nothing
+   else, and never a "progress" field. "removed" only appears in a deck I give
+   you: copy it unchanged, and never add any of the cards listed in it back.
 3. "id" (deck): lowercase letters, digits and single hyphens, max 64 chars.
 4. Card "id": letters, digits, "-" or "_", max 64 chars, unique in the deck,
    and descriptive (for example "cs-gain", not "1"). If I give you an existing

@@ -399,6 +399,54 @@ main {
   margin-bottom: 18px;
 }
 .hero-pitch { font-size: clamp(1rem, 1.6vw, 1.125rem); color: var(--muted); max-width: 34em; }
+
+/* Credentials under the name (school, current role) */
+.creds {
+  display: grid;
+  max-width: 30rem;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.8);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 12px 32px -20px rgb(28 43 82 / 0.35);
+}
+.cred { display: flex; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; min-width: 0; }
+.cred + .cred { border-top: 1px solid var(--line); }
+.cred-logo {
+  flex: none;
+  width: 44px; height: 44px;
+  border-radius: 11px;
+  object-fit: cover;
+}
+.cred-logo-light {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.cred-logo-light img { width: 30px; height: 30px; }
+.cred-text { display: grid; min-width: 0; line-height: 1.35; }
+.cred-text strong { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.cred-text > span { font-size: 0.875rem; color: var(--muted); }
+.cred-text .nw { white-space: nowrap; }   /* keeps "Co-Op" and "Urbana-Champaign" whole */
+.cred-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  padding: 0 8px 0 7px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 18px;
+  vertical-align: 1px;
+  color: var(--orange-ink);
+  background: #fff0e8;
+  border-radius: 9999px;
+}
+.cred-now::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .social { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 0.9375rem; }
 .social a {

@@ -125,6 +125,8 @@
     if (!rec || !rec.deck) return null;
     rec.progress = Object.assign(emptyProgress(), rec.progress);
     rec.prefs = Object.assign(defaultPrefs(), rec.prefs);
+    if (!Array.isArray(rec.removed)) rec.removed = [];        // cards you deleted (edit.js)
+    if (!rec.edited || typeof rec.edited !== "object") rec.edited = {};   // cards you changed or added here
     return rec;
   }
   function save(rec) {

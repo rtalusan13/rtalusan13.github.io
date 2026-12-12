@@ -4,17 +4,18 @@
 // =========================================================
 (function (S) {
   "use strict";
-  const { viewLibrary, viewCards, viewTest, viewMatch } = S;
+  const { viewLibrary, viewDeck, viewCards, viewTest, viewMatch } = S;
 
   /* =========================================================
      Routing
      ========================================================= */
   function route() {
     if (S.state.cleanup) { const c = S.state.cleanup; S.state.cleanup = null; c(); }
-    const m = /^#\/(cards|learn|test|match)\/([^/?#]+)/.exec(location.hash);
+    const m = /^#\/(deck|cards|learn|test|match)\/([^/?#]+)/.exec(location.hash);
     const id = m ? decodeURIComponent(m[2]) : null;
     if (m) S.clearNotices(["ok", "info"]);              // keep the study screen clear (errors stay)
     if (!m) viewLibrary();
+    else if (m[1] === "deck") viewDeck(id);
     else if (m[1] === "cards") viewCards(id, false);
     else if (m[1] === "learn") viewCards(id, true);
     else if (m[1] === "test") viewTest(id);

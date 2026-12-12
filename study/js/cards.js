@@ -87,8 +87,11 @@
           learn ? null : el("button", { class: "btn", onclick: prev, "aria-label": "Previous card" }, "← Back"),
           el("button", { class: "btn", onclick: flip }, "Flip"),
           el("button", { class: "btn", onclick: next, "aria-label": learn ? "Show this card later" : "Next card" }, learn ? "Later →" : "Skip →")),
-        el("p", { class: "keys muted small" }, "Keys: Space flip · " + (learn ? "→ later" : "← → move") + " · 1 2 3 rate · H hint · F finish"),
-        el("div", { class: "finish-row" }, el("button", { class: "linkish small", onclick: finish }, "Finish session")));
+        el("p", { class: "keys muted small" }, "Keys: Space flip · " + (learn ? "→ later" : "← → move") + " · 1 2 3 rate · H hint · E edit · F finish"),
+        el("div", { class: "finish-row" },
+          el("button", { class: "linkish small", onclick: editCurrent }, "Edit this card"),
+          el("span", { class: "sep", "aria-hidden": "true" }, "·"),
+          el("button", { class: "linkish small", onclick: finish }, "Finish session")));
       // Swipe left/right on phones
       let sx = 0, sy = 0, swiped = false;
       card.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiped = false; }, { passive: true });
@@ -205,6 +208,28 @@
       i--; show();
     }
 
+    // Fix a card without leaving the session (edit.js). Saving redraws it; deleting takes it out of the queue.
+    function editCurrent() {
+      const c = queue[i];
+      if (!c || !session || document.querySelector("dialog[open]")) return;
+      touch();
+      S.editDialog(rec, c, {
+        onSave: () => { if (session && queue[i] === c) show(); },
+        onDelete: () => {
+          const at = queue.indexOf(c);
+          if (at >= 0) queue.splice(at, 1);
+          if (learn) { if (done.has(c.id)) done.delete(c.id); goal = Math.max(0, goal - 1); }
+          delete rated[c.id];
+          viewed.delete(c.id);
+          if (!session) return;
+          if (!queue.length) { finish(); return; }
+          if (at >= 0 && at < i) i--;
+          if (i >= queue.length) i = learn ? 0 : queue.length - 1;
+          show();
+        },
+      });
+    }
+
     function finish() {
       if (!session) return;
       touch();
@@ -253,7 +278,7 @@
 
     function onKey(e) {
       if (e.metaKey || e.ctrlKey || e.altKey || !session || !queue.length) return;
-      if (e.target.closest("select, textarea, input")) return;
+      if (e.target.closest("select, textarea, input, dialog") || document.querySelector("dialog[open]")) return;
       const k = e.key;
       if ((k === " " || k === "Enter") && e.target !== card && e.target.closest("button, a")) return;   // let buttons work normally
       if (k === " " || (k === "Enter" && e.target === card)) { e.preventDefault(); flip(); }
@@ -261,6 +286,7 @@
       else if (k === "ArrowLeft") { e.preventDefault(); prev(); }
       else if (k === "1" || k === "2" || k === "3") rate(Number(k));
       else if (k === "h" || k === "H") showHint();
+      else if (k === "e" || k === "E") { e.preventDefault(); editCurrent(); }
       else if (k === "f" || k === "F") finish();
     }
     document.addEventListener("keydown", onKey);

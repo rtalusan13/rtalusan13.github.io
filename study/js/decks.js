@@ -233,7 +233,24 @@
     const deck = { id, title: title.slice(0, 120), settings: { math: !!(obj.settings && (obj.settings.math === true || obj.settings.math === "true")) }, cards };
     const description = str(obj.description);
     if (description) deck.description = description.slice(0, 500);
-    return { deck, progress: cleanProgress(obj.progress), warnings };
+    return { deck, progress: cleanProgress(obj.progress), removed: cleanRemoved(obj.removed), warnings };
+  }
+
+  // "removed": cards you deleted on the page, written by Export (see edit.js).
+  function cleanRemoved(list) {
+    if (!Array.isArray(list)) return [];
+    const out = [], seen = new Set();
+    list.forEach(r => {
+      if (!r || typeof r !== "object") return;
+      const cid = String(r.id == null ? "" : r.id).trim().replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 64);
+      if (!cid || seen.has(cid)) return;
+      seen.add(cid);
+      const card = { id: cid, front: txt(r.front), back: txt(r.back) };
+      if (Array.isArray(r.tags) && r.tags.length) card.tags = r.tags.map(t => String(t).trim().slice(0, 40)).filter(Boolean).slice(0, 10);
+      if (txt(r.hint)) card.hint = txt(r.hint);
+      out.push({ card, reason: txt(r.reason).slice(0, 200), at: typeof r.removed === "string" ? r.removed : null, progress: null });
+    });
+    return out;
   }
 
   function cleanProgress(p) {
@@ -299,22 +316,65 @@
     }
     if (old && old.example) old = null;              // your own import replaces an example copy (its progress isn't kept)
     if (old && old.deck.base && !base) n.deck.base = old.deck.base;
+    const kept = keepChanges(old, n);                // your deletions and edits on the page survive the import
+    if (kept.skipped) warnings.push(plural(kept.skipped, "card you deleted is", "cards you deleted are") + " in this file too and stayed deleted. Restore " + (kept.skipped === 1 ? "it" : "them") + " under Deleted cards on the deck page.");
+    if (kept.edits) warnings.push("Kept your edits to " + plural(kept.edits, "card") + " (the file still has the old text).");
+    if (kept.conflicts.length) warnings.push("The file changed " + plural(kept.conflicts.length, "card") + " you had also edited here; the file's version was used: " + kept.conflicts.slice(0, 5).map(f => '"' + f.slice(0, 40) + '"').join(", ") + (kept.conflicts.length > 5 ? "…" : "") + ".");
+    if (kept.added) warnings.push("Kept " + plural(kept.added, "card") + " you added on the page.");
     if (!old) {
-      save({ deck: n.deck, progress: n.progress, prefs: defaultPrefs(), added: now() });
+      save({ deck: n.deck, progress: n.progress, prefs: defaultPrefs(), added: now(), removed: kept.removed, edited: {} });
       message = 'Added "' + n.deck.title + '": ' + plural(n.deck.cards.length, "card") + ".";
     } else {
       const oldIds = new Set(old.deck.cards.map(c => c.id)), newIds = new Set(n.deck.cards.map(c => c.id));
       const added = n.deck.cards.filter(c => !oldIds.has(c.id)).length;
       const removed = [...oldIds].filter(x => !newIds.has(x)).length;
       old.deck = n.deck;
+      old.removed = kept.removed;
+      old.edited = kept.edited;
       old.progress = mergeProgress(old.progress, n.progress);
       save(old);
-      const kept = n.deck.cards.filter(c => old.progress.cards[c.id] && old.progress.cards[c.id].seen).length;
-      message = 'Updated "' + n.deck.title + '": ' + plural(n.deck.cards.length, "card") + " (" + added + " new, " + removed + " removed). Progress kept for " + plural(kept, "studied card") + ".";
+      const keptP = n.deck.cards.filter(c => old.progress.cards[c.id] && old.progress.cards[c.id].seen).length;
+      message = 'Updated "' + n.deck.title + '": ' + plural(n.deck.cards.length, "card") + " (" + added + " new, " + removed + " removed). Progress kept for " + plural(keptP, "studied card") + ".";
     }
     askPersist();
     return { ok: true, name: filename, message, warnings, id: n.deck.id };
   }
+  /* An imported file vs. what you changed on the page (edit.js keeps the record):
+       - a card you deleted stays deleted, even if the file still has it
+       - a card you edited keeps your text if the file still has the text from before your edit;
+         if the file changed that card too, the file wins (and the notice names it)
+       - a card you added on the page stays if the file doesn't have it
+     Rewrites n.deck.cards; returns the merged "removed" and "edited" lists and counts. */
+  function keepChanges(old, n) {
+    const removed = (old ? old.removed || [] : []).slice();
+    n.removed.forEach(r => { if (!removed.some(x => x.card.id === r.card.id)) removed.push(r); });
+    const edited = Object.assign({}, old ? old.edited || {} : {});
+    const gone = new Set(removed.map(r => r.card.id));
+    const local = new Map(old ? old.deck.cards.map(c => [c.id, c]) : []);
+    const fromFile = new Set(n.deck.cards.map(c => c.id));
+    const out = { removed, edited, skipped: 0, edits: 0, conflicts: [], added: 0 };
+    const cards = [];
+    for (const c of n.deck.cards) {
+      if (gone.has(c.id)) { out.skipped++; continue; }
+      const e = edited[c.id], mine = local.get(c.id);
+      if (e && mine) {
+        if (S.cardHash(c) === S.cardHash(mine)) { delete edited[c.id]; cards.push(c); }            // the file has your version now
+        else if (e.base && S.cardHash(c) === e.base) { cards.push(mine); out.edits++; }           // file unchanged since your edit
+        else { delete edited[c.id]; cards.push(c); out.conflicts.push(c.front); }                 // both changed it
+      } else {
+        if (e) delete edited[c.id];
+        cards.push(c);
+      }
+    }
+    if (old) old.deck.cards.forEach(c => {
+      const e = edited[c.id];
+      if (e && e.base === null && !fromFile.has(c.id) && !gone.has(c.id)) { cards.push(c); out.added++; }
+    });
+    for (const id of Object.keys(edited)) if (!cards.some(c => c.id === id)) delete edited[id];
+    n.deck.cards = cards;
+    return out;
+  }
+
   function tryImport(text, filename, base, example) {
     try { return importText(text, filename, base, example); }
     catch (e) {
@@ -331,6 +391,16 @@
     if (rec.deck.description) out.description = rec.deck.description;
     out.settings = rec.deck.settings;
     out.cards = rec.deck.cards;
+    if (rec.removed && rec.removed.length) {           // cards you deleted, so they don't come back (FORMAT.md, "removed")
+      out.removed = rec.removed.map(r => {
+        const x = { id: r.card.id, front: r.card.front, back: r.card.back };
+        if (r.card.tags) x.tags = r.card.tags;
+        if (r.card.hint) x.hint = r.card.hint;
+        if (r.reason) x.reason = r.reason;
+        if (r.at) x.removed = r.at;
+        return x;
+      });
+    }
     out.progress = { exported: now(), updated: rec.progress.updated, cards, sessions: rec.progress.sessions, bestMatch: rec.progress.bestMatch };
     return JSON.stringify(out, null, 2) + "\n";
   }
@@ -341,5 +411,5 @@
     toast(auto ? "Backup downloaded: " + rec.deck.id + ".json" : "Downloaded " + rec.deck.id + ".json with your progress" + (imageRefs(rec.deck).size ? " (images stay separate)" : ""));
   }
 
-  Object.assign(S, { ImportError, TEX_WORDS, fixEscapes, stripTrailingCommas, locateJSONError, jsonErrorMessage, parseJSONDeck, parseTSV, titleFromName, normalize, cleanProgress, mergeProgress, importText, tryImport, exportText, exportDeck });
+  Object.assign(S, { ImportError, TEX_WORDS, fixEscapes, stripTrailingCommas, locateJSONError, jsonErrorMessage, parseJSONDeck, parseTSV, titleFromName, normalize, cleanRemoved, keepChanges, cleanProgress, mergeProgress, importText, tryImport, exportText, exportDeck });
 })(window.Study);

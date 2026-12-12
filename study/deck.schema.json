@@ -53,6 +53,53 @@
         "$ref": "#/$defs/card"
       }
     },
+    "removed": {
+      "description": "Written by the study page when you export: cards you deleted on the page. Importing keeps them out of the deck. A chatbot updating the deck must copy this list unchanged and never add these cards back.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "maxLength": 64
+          },
+          "front": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "back": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "hint": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "reason": {
+            "description": "Why the card was deleted (optional).",
+            "type": "string",
+            "maxLength": 200
+          },
+          "removed": {
+            "description": "When it was deleted (ISO 8601 date and time).",
+            "type": "string"
+          }
+        }
+      }
+    },
     "progress": {
       "description": "Written by the study page when you export. Never write this by hand or with a chatbot.",
       "type": "object"

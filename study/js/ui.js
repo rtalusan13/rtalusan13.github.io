@@ -66,7 +66,7 @@
       extra ? extra(set) : null));
     return wrap;
   }
-  const MODES = [["cards", "Flashcards"], ["learn", "Learn"], ["test", "Test"], ["match", "Match"]];
+  const MODES = [["deck", "Terms"], ["cards", "Flashcards"], ["learn", "Learn"], ["test", "Test"], ["match", "Match"]];
   function screenHead(rec, mode) {
     const id = encodeURIComponent(rec.deck.id);
     return el("header", { class: "screen-head" },

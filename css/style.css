@@ -400,51 +400,46 @@ main {
 }
 .hero-pitch { font-size: clamp(1rem, 1.6vw, 1.125rem); color: var(--muted); max-width: 34em; }
 
-/* Credentials under the name (school, current role) */
+/* Credentials under the name: small chips that wrap, each sized to its text.
+   Corner radius = logo radius (8px) + padding (5px) + border (1px), so the
+   curves of the chip and the logo tile run parallel. */
 .creds {
-  display: grid;
-  max-width: 30rem;
-  margin: 0 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 26px;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: rgb(255 255 255 / 0.8);
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 12px 32px -20px rgb(28 43 82 / 0.35);
 }
-.cred { display: flex; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; min-width: 0; }
-.cred + .cred { border-top: 1px solid var(--line); }
+.cred {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 6px 18px -12px rgb(28 43 82 / 0.35);
+}
 .cred-logo {
   flex: none;
-  width: 44px; height: 44px;
-  border-radius: 11px;
+  width: 32px; height: 32px;
+  border-radius: 8px;
   object-fit: cover;
 }
-.cred-logo-light {
-  display: grid;
-  place-items: center;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.cred-logo-light img { width: 30px; height: 30px; }
-.cred-text { display: grid; min-width: 0; line-height: 1.35; }
-.cred-text strong { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
-.cred-text > span { font-size: 0.875rem; color: var(--muted); }
-.cred-text .nw { white-space: nowrap; }   /* keeps "Co-Op" and "Urbana-Champaign" whole */
+.cred-logo-burst { display: grid; place-items: center; background: #111827; }
+.cred-logo-burst img { width: 22px; height: 22px; filter: invert(1); }   /* the file is a dark burst; shown white here */
+.cred-text { display: grid; line-height: 1.3; }
+.cred-text strong { font-size: 0.875rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.cred-text > span { font-size: 0.75rem; color: var(--muted); }
+.cred-text .nw { white-space: nowrap; }   /* keeps "Co-Op" whole */
 .cred-now {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-left: 6px;
-  padding: 0 8px 0 7px;
-  font-size: 0.6875rem;
+  margin-left: 8px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 18px;
-  vertical-align: 1px;
   color: var(--orange-ink);
-  background: #fff0e8;
-  border-radius: 9999px;
 }
 .cred-now::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }

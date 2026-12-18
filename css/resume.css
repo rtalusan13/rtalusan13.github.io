@@ -236,6 +236,8 @@ button.rz-row:focus-visible { outline: 2px solid var(--link); outline-offset: -2
 .rz-now i { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
 .rz-now i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #10b981; animation: rz-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
 @keyframes rz-ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+/* Reduced motion (e.g. Windows with animation effects off): a still dot, no ping */
+@media (prefers-reduced-motion: reduce) { .rz-now i::after { animation: none; } }
 
 .rz-chev { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--muted); transition: transform 0.4s var(--rz-ease), background-color 0.2s, color 0.2s; }
 button.rz-row:hover .rz-chev { background: #fff; color: var(--text); }

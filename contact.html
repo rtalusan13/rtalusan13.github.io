@@ -2,8 +2,12 @@
 <html lang="en">
 <!--
   CONTACT PAGE
-  The LinkedIn / GitHub list comes from SITE in js/layout.js, so it always
-  matches the footer and the home page.
+  Layout: heading on top, then the message box (left) and LinkedIn / GitHub
+  (right). On desktop the page is sized to the window so nobody has to
+  scroll: the message field grows or shrinks to fill the space
+  (css/style.css, section 13). Phones stack it: links first, then the box.
+  The LinkedIn / GitHub buttons come from SITE in js/layout.js, so they always
+  match the footer and the home page.
   The message box below it is run by js/contact.js and sends through
   Formspree; its settings (address, captcha, length and rate limits) are in
   SITE.contactForm in js/layout.js. Until that's set up, the page shows your
@@ -22,22 +26,27 @@
   <script src="js/main.js" defer></script>
   <script src="js/contact.js" defer></script>
 </head>
-<body>
+<body class="page-contact">
 
   <site-header></site-header>
 
   <main id="main">
-    <div class="contact-page">   <!-- one centered column: heading, intro, list, message box -->
+    <div class="contact-page">   <!-- heading, then the grid: message box | LinkedIn + GitHub -->
     <header class="page-head reveal">
       <h1 class="page-title">Contact</h1>
-      <p class="lede">Send me a message below, or find me on LinkedIn and GitHub. I'm looking for summer internships and fall/spring co-ops in hardware engineering.</p>
+      <p class="lede">Send me a message, or find me on LinkedIn and GitHub. I'm looking for summer internships and fall/spring co-ops in hardware engineering.</p>
     </header>
 
-    <section class="reveal" aria-label="Ways to reach me">
-      <site-links variant="list" email="auto"></site-links>
+    <div class="contact-grid reveal" style="--delay: .08s">
+
+    <!-- ===================== LINKEDIN + GITHUB (right column) =====================
+         Buttons built from SITE.links in js/layout.js. email="auto" leaves the
+         email out while the message box is working (it shows the address). -->
+    <section class="contact-side" aria-label="LinkedIn and GitHub">
+      <site-links variant="cards" email="auto"></site-links>
     </section>
 
-    <!-- ===================== MESSAGE BOX ===================== -->
+    <!-- ===================== MESSAGE BOX (left column) ===================== -->
     <!-- Icons fill in from js/layout.js (data-icon). The address and Copy button use SITE.email. -->
     <section class="cf" data-contact-form hidden aria-labelledby="cf-title">
       <div class="cf-card">
@@ -66,13 +75,13 @@
               </div>
             </div>
 
-            <div class="cf-field">
-              <label for="cf-message">Message</label>
-              <textarea id="cf-message" name="message" rows="7" required placeholder="What would you like to talk about?"></textarea>
-              <div class="cf-under">
-                <p class="cf-error" id="cf-message-error"></p>
+            <div class="cf-field cf-field-message">
+              <div class="cf-label-row">     <!-- label on the left, character count on the right -->
+                <label for="cf-message">Message</label>
                 <p class="cf-count" aria-live="polite"></p>
               </div>
+              <textarea id="cf-message" name="message" rows="7" required placeholder="What would you like to talk about?"></textarea>
+              <p class="cf-error" id="cf-message-error"></p>
             </div>
 
             <!-- Spam trap: hidden from people, bots fill it in. Leave it alone. -->
@@ -136,6 +145,8 @@
         </div>
       </dialog>
     </section>
+
+    </div>
     </div>
   </main>
 

@@ -355,7 +355,7 @@ main {
 .h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); letter-spacing: -0.02em; }
 
 /* ---------- Inner pages (resume, projects, journal, contact) ---------- */
-.page-head { padding-top: clamp(16px, 4vw, 40px); margin-bottom: clamp(32px, 6vw, 56px); }
+.page-head { padding-top: clamp(4px, 2vw, 16px); margin-bottom: clamp(32px, 6vw, 56px); }   /* same height as the Resume heading */
 .page-title { font-size: clamp(2.25rem, 6vw, 3.25rem); letter-spacing: -0.03em; margin-bottom: 12px; }
 .lede { font-size: clamp(1.0625rem, 2.2vw, 1.2rem); color: var(--muted); max-width: 60ch; }
 .content-status { padding: 28px 0; color: var(--muted); }
@@ -626,6 +626,7 @@ main {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;   /* else looping animations restart every 0.01 ms and flicker */
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
   }
@@ -668,10 +669,14 @@ main {
 /* One row per way to reach you, stacked, each with its logo. Rows are
    separated by hairlines (not boxed), and the logo fills with its brand
    color when you point at the row. Markup: js/layout.js (linkList). */
-/* The page is one centered column, so it lines up under the centered nav bar */
-.contact-page { max-width: 640px; margin-inline: auto; }
-.contact-page .page-head { text-align: center; }
-.contact-page .lede { margin-inline: auto; text-wrap: balance; }
+/* Page: centered heading, then a grid. Desktop (900px+): message box on the
+   left, LinkedIn and GitHub stacked on the right, both as tall as each other.
+   Narrower: one column, LinkedIn/GitHub first (they come first in the HTML). */
+.contact-page { max-width: 60rem; margin-inline: auto; }
+.contact-page .page-head { text-align: center; margin-bottom: clamp(20px, 3vw, 28px); }
+.contact-page .lede { max-width: 46rem; margin-inline: auto; text-wrap: balance; }
+.contact-grid { display: grid; gap: 16px; }
+.contact-grid > .cf { margin-top: 0; }
 .contact-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .contact-item {
   --c: var(--primary); --c-soft: var(--primary-soft);
@@ -724,6 +729,66 @@ main {
 .contact-link:hover .contact-arrow { color: var(--c); transform: translateX(3px); }
 .contact-item:not([data-kind="email"]) .contact-link:hover .contact-arrow { transform: translate(2px, -2px); }
 .contact-link:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 12px; }
+
+/* ---------- LinkedIn / GitHub buttons (contact page, right column) ----------
+   The same markup as the list above, styled as buttons: a tinted card in the
+   brand's colors, logo tile, name, and the link in small text for reference.
+   Phones: full-width rows. 600-899px: two side by side. 900px+: two tiles
+   stacked beside the message box, logo and arrow on top, text at the bottom. */
+.contact-side .contact-list { display: grid; gap: 12px; border: 0; }
+.contact-side .contact-item[data-kind="linkedin"] { --c-tint: #f3f8fd; --c-line: #d3e3f5; --c-line-hover: #9fc3ea; }
+.contact-side .contact-item[data-kind="github"]   { --c: #24292f; --c-tint: #f6f8fa; --c-line: #d8dee4; --c-line-hover: #afb8c1; }
+.contact-side .contact-item[data-kind="email"]    { --c-tint: #fff6f2; --c-line: #f6d9cc; --c-line-hover: #f0b49c; }
+.contact-side .contact-item { position: relative; border: 0; }
+.contact-side .contact-link {
+  gap: 14px;
+  padding: 14px 18px 14px 14px;
+  border: 1px solid var(--c-line, var(--line));
+  border-radius: 18px;
+  background: var(--c-tint, #fff);
+  transition: border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--ease-out);
+}
+.contact-side .contact-icon { width: 44px; height: 44px; border-radius: 13px; background: var(--c); color: #fff; box-shadow: 0 6px 14px -8px var(--c); }
+.contact-side .contact-icon svg { width: 22px; height: 22px; }
+.contact-side .contact-label { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; text-transform: none; color: var(--text); }
+.contact-side .contact-value { font-size: 0.8125rem; font-weight: 450; letter-spacing: 0; color: var(--muted); }
+.contact-side .contact-note { display: none; }
+.contact-side .contact-copy { position: absolute; right: 14px; bottom: 14px; }   /* email card only (when the message box is off) */
+.contact-side .contact-link:hover,
+.contact-side .contact-link:focus-visible {
+  border-color: var(--c-line-hover, #cfd4dc);
+  box-shadow: 0 16px 30px -20px rgb(16 24 40 / 0.35);
+  transform: translateY(-2px);
+}
+.contact-side .contact-link:hover .contact-icon { background: var(--c); transform: scale(1.04); }
+.contact-side .contact-link:hover .contact-value { text-decoration-color: currentColor; }
+.contact-side .contact-link:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 18px; }
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .contact-side .contact-list { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .contact-grid { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 20px; }
+  .contact-side { grid-column: 2; grid-row: 1; }
+  .contact-grid > .cf { grid-column: 1; grid-row: 1; }
+  .contact-grid:has(> .cf[hidden]) { grid-template-columns: minmax(0, 26rem); justify-content: center; }   /* no message box: the buttons alone, centered */
+  .contact-grid:has(> .cf[hidden]) .contact-side { grid-column: 1; }
+  .contact-side .contact-list { height: 100%; grid-auto-rows: 1fr; gap: 20px; }
+  .contact-side .contact-item { display: flex; align-items: stretch; }
+  .contact-side .contact-link {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "icon arrow" "text text";
+    align-content: space-between;
+    row-gap: 16px;
+    padding: 20px 22px;
+    border-radius: 22px;
+  }
+  .contact-side .contact-icon { grid-area: icon; width: 48px; height: 48px; border-radius: 14px; }
+  .contact-side .contact-arrow { grid-area: arrow; align-self: start; }
+  .contact-side .contact-text { grid-area: text; gap: 2px; }
+  .contact-side .contact-label { font-size: 1.125rem; }
+  .contact-side .contact-link:focus-visible { border-radius: 22px; }
+}
 
 /* ---------- Message box (js/contact.js) ----------
    A card: the email header (icon, address, Copy) on a warm tint, the form
@@ -813,7 +878,7 @@ main {
 .cf-field [aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgb(242 100 63 / 0.16); }
 .cf-error { color: #c2410c; font-size: 0.8125rem; }
 .cf-error:empty { display: none; }
-.cf-under { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.cf-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .cf-count { margin-left: auto; font: 500 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--faint); white-space: nowrap; }
 .cf-count.near { color: #c2410c; }
 .cf-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }   /* spam trap, off screen */
@@ -980,6 +1045,56 @@ html.cf-pv-open { overflow: hidden; }
 }
 .contact-copy:hover { background: var(--surface); color: var(--text); }
 .contact-copy.copied { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
+
+/* ---------- Desktop: the contact page fits the window, no scrolling ----------
+   The page is exactly one window tall: the grid takes the space between the
+   heading and the footer, and the message field stretches or shrinks to fill
+   it (never under about 3 lines). The hCaptcha box, which appears once someone
+   starts typing, takes its room from the message field too. A window too short
+   even for that simply scrolls. Shorter windows also get a tighter card. */
+@media (min-width: 600px) and (min-height: 560px) {
+  .page-contact { height: 100vh; height: 100dvh; }
+  .page-contact main { display: flex; flex-direction: column; padding-bottom: clamp(16px, 3vh, 32px); }
+  .page-contact .contact-page { flex: 1 1 0; width: 100%; display: flex; flex-direction: column; }
+  .page-contact .contact-grid { flex: 1 1 0; max-height: 44rem; grid-template-rows: auto 1fr; }
+  .page-contact .cf:not([hidden]) { display: flex; }
+  .page-contact .cf-card { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .page-contact .cf-body { flex: 1 1 0; display: flex; flex-direction: column; padding: 18px 22px 20px; }
+  .page-contact .cf-form:not([hidden]) { flex: 1 1 0; display: flex; flex-direction: column; gap: 14px; }
+  .page-contact .cf-row { gap: 14px; }
+  .page-contact .cf-field-message { flex: 1 1 0; display: flex; flex-direction: column; }
+  .page-contact .cf-field-message textarea { flex: 1 1 0; height: 0; min-height: 88px; resize: none; }
+  .page-contact .cf-done:not([hidden]) { margin-block: auto; align-self: center; }   /* "Message sent" sits in the middle of the card */
+  /* a slimmer card header: the envelope says "email", so no label above the title */
+  .page-contact .cf-head { gap: 14px; padding: 16px 22px; }
+  .page-contact .cf-icon { width: 44px; height: 44px; border-radius: 13px; }
+  .page-contact .cf-icon svg { width: 20px; height: 20px; }
+  .page-contact .cf-label { display: none; }
+  .page-contact .cf-title { font-size: 1.125rem; }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  .page-contact .contact-grid { max-height: 36rem; grid-template-rows: auto; }
+}
+/* Shorter windows (laptops): tighter spacing so the box and the footer still fit */
+@media (min-width: 600px) and (min-height: 560px) and (max-height: 820px) {
+  .page-contact .contact-page .page-head { margin-bottom: 18px; }
+  .page-contact .page-title { margin-bottom: 6px; }
+  .page-contact .lede { font-size: 1.0625rem; }
+  .page-contact .cf-head { padding-block: 12px; }
+  .page-contact .cf-icon { width: 40px; height: 40px; border-radius: 12px; }
+  .page-contact .cf-head-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; flex: 1; }
+  .page-contact .cf-address { margin-top: 0; }      /* title and address share one line */
+  .page-contact .cf-body { padding: 14px 22px 16px; }
+  .page-contact .cf-form { gap: 12px; }
+  .page-contact .cf-field input,
+  .page-contact .cf-field textarea { padding-block: 8px; }
+  .page-contact .cf-field-message textarea { min-height: 64px; }
+}
+@media (min-width: 600px) and (min-height: 560px) and (max-height: 660px) {
+  .page-contact .contact-page .page-head { margin-bottom: 14px; }
+  .page-contact .lede { line-height: 1.5; }
+  .page-contact .cf-field-message textarea { min-height: 52px; }
+}
 
 @media (max-width: 600px) {
   .contact-link { gap: 14px; padding-block: 18px; }

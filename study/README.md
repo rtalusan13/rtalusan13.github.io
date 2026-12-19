@@ -167,6 +167,7 @@ study/
 ├── examples/             everything sample (loaded by "Load example decks")
 │   ├── example-electronic-circuits.json   math, tags, hints and an image
 │   ├── example-digital-logic.tsv          the quick tab-separated format
+│   ├── example-geol107-exam3.json         a full course deck: GEOL 107 Exam 3, 316 cards
 │   ├── images/                            the example deck's image
 │   └── import-checks/                     files that show what import does
 │       ├── chatbot-reply.txt              a messy chatbot reply: imports with repairs

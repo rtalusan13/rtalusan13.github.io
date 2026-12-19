@@ -33,7 +33,7 @@ window.Study = {
     authorMark: "../assets/logo.png",                 // small round image beside your name; "" shows your initials
     repo: "https://github.com/rtalusan13/rtalusan13.github.io",
   };
-  const EXAMPLES = ["examples/example-electronic-circuits.json", "examples/example-digital-logic.tsv"];
+  const EXAMPLES = ["examples/example-electronic-circuits.json", "examples/example-digital-logic.tsv", "examples/example-geol107-exam3.json"];
 
   Object.assign(S, { BRAND, LEVELS, LEARN_GAP, TEST_CHOICES, MATCH_PAIRS, MATCH_PENALTY, IDLE_CAP, IMAGE_MAX_MB, KATEX, EXAMPLES });
 })(window.Study);

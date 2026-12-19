@@ -1,11 +1,14 @@
-Logos used inline in text (class="inline-logo").
+Logos for the site.
 
-uiuc-block-i.svg
-  The University of Illinois Block I, used in the hero line on index.html.
-  Download the official file from the university's brand site
-  (brand.illinois.edu) and save it here with this exact name.
-  Until the file exists, the page shows the text "UIUC" instead.
+In use:
+  uiuc-block-i.png   Block I: home page credentials chip, resume (Education)
+  rtx-burst.png      Raytheon burst (transparent, dark): home page credentials chip
+  rtx_logo.jpeg      Raytheon: resume (Work Experience)
+  imsa_logo.jpeg, dominos.png, apsdata_logo.png: resume entries
 
-Any other logo: save it here, then use
-  <img class="inline-logo" src="assets/logos/FILE" alt="Name">
-SVG is best (sharp at any size). PNG works too: export it at least 64 px tall.
+Resume logos are shown in a 44 px tile, so 256 to 400 px on the longest
+side is plenty (sharp on 3x phone screens). Bigger files only make the page
+slower; dev/check.py warns about anything over 2400 px.
+
+Adding one: save it here, then point to it from content/resume.md
+(logo: assets/logos/FILE) or use it in a page.

@@ -468,6 +468,7 @@
       p.setAttribute("aria-labelledby", tabs[i].id);
       p.tabIndex = 0;
       p.hidden = true;
+      p.append(el("h2", "sr-only", s.label));        // read by screen readers: page title > section > entry
       const intro = s.intro;
       if (intro) {
         const div = el("div", "rz-intro");

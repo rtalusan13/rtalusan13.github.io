@@ -60,7 +60,7 @@
       el("a", { href: "about.html" }, "About"),
       el("a", { href: "about.html#cite" }, "Cite"),
       el("a", { href: BRAND.repo, target: "_blank", rel: "noopener" }, "Source on GitHub"))));
-  const skip = el("a", { class: "skip", href: "#", onclick: e => {   // focus the page content without changing the address
+  const skip = el("a", { class: "skip", href: "#" + ((document.querySelector("main") || {}).id || ""), onclick: e => {   // focus the page content without changing the address
     e.preventDefault();
     const main = document.querySelector("main");
     if (main) { main.setAttribute("tabindex", "-1"); main.focus(); }

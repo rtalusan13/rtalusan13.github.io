@@ -3,3 +3,6 @@
 
 # Python cache (from dev/check.py)
 __pycache__/
+
+# Downloads from Claude chats: keep them on your computer, out of the public repo and site
+Claude outputs/

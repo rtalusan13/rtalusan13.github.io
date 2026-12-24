@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  SHOVE!  digital poker chips for real-life card games
+  One screen at the table: set up players, bet turn by turn, enter the cards
+  at showdown, and Shove! pays the main pot and side pots.
+
+  Files (load order matters: helpers first, app.js last):
+    js/cards.js, js/evaluator.js, js/engine.js ... the rules (tested in dev/tests)
+    js/util.js, js/avatars.js, js/sound.js, js/fx.js, js/store.js ... helpers
+    js/cardui.js, js/lobby.js, js/table.js, js/dialogs.js ............ screens
+    js/app.js ..................................................... wiring
+  Styles: css/shove.css   Fonts: fonts/ (Bungee, Rubik; SIL Open Font License)
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shove! · Digital chips for real poker nights</title>
+  <meta name="description" content="Shove! turns one screen into the chips for a real-life poker game: blinds, bets, side pots and showdowns, scored automatically.">
+  <meta name="theme-color" content="#0e0920">
+  <meta property="og:title" content="Shove!">
+  <meta property="og:description" content="Real cards. Digital chips. Side pots done for you.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bungee.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/shove.css">
+  <script src="js/cards.js" defer></script>
+  <script src="js/evaluator.js" defer></script>
+  <script src="js/engine.js" defer></script>
+  <script src="js/util.js" defer></script>
+  <script src="js/avatars.js" defer></script>
+  <script src="js/sound.js" defer></script>
+  <script src="js/fx.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/cardui.js" defer></script>
+  <script src="js/lobby.js" defer></script>
+  <script src="js/table.js" defer></script>
+  <script src="js/dialogs.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <a class="skip" href="#app">Skip to the game</a>
+  <main id="app" tabindex="-1">
+    <noscript><p class="noscript">Shove! needs JavaScript turned on.</p></noscript>
+  </main>
+  <div id="fx" aria-hidden="true"></div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  CARDio  game night on one screen: poker (Shove!) and blackjack (TwoOne)
+  Real cards, digital chips. Players are shared between the two games, and
+  "who's up tonight" adds both together.
+
+  Files (load order matters: rules first, app.js last):
+    js/cards.js, js/evaluator.js, js/engine.js ......... poker rules (tested in dev/tests)
+    js/bj.js ............................................ blackjack money (tested in dev/tests)
+    js/tc/*.js ......... the blackjack shoe + dealing engine, shared with TRUECOUNT (../truecount)
+    js/util.js, js/avatars.js, js/sound.js, js/fx.js, js/store.js, js/night.js ... helpers
+    js/cardui.js, js/lobby.js, js/table.js, js/dialogs.js, js/secret.js ......... Shove! (poker)
+    js/home.js .......................................... CARDio home + the game switch
+    js/twoone.js ........................................ TwoOne (blackjack)
+    js/app.js ........................................... wiring
+  Styles: css/cardio.css   Fonts: fonts/ (Bungee, Rubik; SIL Open Font License)
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CARDio · Poker and blackjack night, kept score</title>
+  <meta name="description" content="CARDio turns one screen into the chips for real-life card games: Shove! for poker (blinds, side pots, showdowns) and TwoOne for blackjack (bets, payouts, a rotating dealer, tips for new players).">
+  <meta name="theme-color" content="#0e0920">
+  <meta property="og:title" content="CARDio">
+  <meta property="og:description" content="Real cards. Digital chips. Poker and blackjack.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bungee.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/cardio.css">
+  <script src="js/cards.js" defer></script>
+  <script src="js/evaluator.js" defer></script>
+  <script src="js/engine.js" defer></script>
+  <script src="js/bj.js" defer></script>
+  <script src="js/tc/rng.js" defer></script>
+  <script src="js/tc/cards.js" defer></script>
+  <script src="js/tc/shoe.js" defer></script>
+  <script src="js/tc/rules.js" defer></script>
+  <script src="js/tc/strategy.js" defer></script>
+  <script src="js/tc/game.js" defer></script>
+  <script src="js/util.js" defer></script>
+  <script src="js/avatars.js" defer></script>
+  <script src="js/sound.js" defer></script>
+  <script src="js/fx.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/night.js" defer></script>
+  <script src="js/cardui.js" defer></script>
+  <script src="js/lobby.js" defer></script>
+  <script src="js/table.js" defer></script>
+  <script src="js/dialogs.js" defer></script>
+  <script src="js/secret.js" defer></script>
+  <script src="js/home.js" defer></script>
+  <script src="js/twoone.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <a class="skip" href="#app">Skip to the game</a>
+  <main id="app" tabindex="-1">
+    <noscript><p class="noscript">CARDio needs JavaScript turned on.</p></noscript>
+  </main>
+  <div id="fx" aria-hidden="true"></div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

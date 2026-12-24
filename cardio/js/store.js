@@ -2,7 +2,8 @@
 // SAVING: the game lives in this browser (localStorage), so a refresh or a
 // closed tab doesn't lose the night. Keys start with "shove:" so they never
 // collide with other pages on the same site.
-// Undo keeps the last 40 states of the table.
+// Undo keeps the last 40 states of the table. Two windows of the site share
+// these keys, which is how a private window and a TV window stay in step.
 // =========================================================
 (function (S) {
   "use strict";
@@ -38,6 +39,9 @@
     },
     canUndo: () => undo.length > 0,
     lastUndoLabel: () => (undo.length ? undo[undo.length - 1].label : ""),
+    // Another window of this site changed the game (see app.js: two-window TV setup)
+    KEYS: { game: GAME, undo: UNDO },
+    reloadUndo() { undo = read(UNDO, []); },
   };
 
   S.store = store;

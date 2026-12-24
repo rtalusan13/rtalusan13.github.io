@@ -1,4 +1,4 @@
-// Run:  node --test shove/dev/tests/
+// Run:  node --test cardio/dev/tests/*.test.cjs
 // Tests the card parser, the hand evaluator and the betting engine (no browser needed).
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -260,4 +260,46 @@ test("chip conservation over many random hands", () => {
       assert.ok(st.players.every(p => p.stack >= 0));
     }
   }
+});
+
+/* ---------- sealed hands ---------- */
+
+test("sealing: two real cards, live players only, never a board card; folding mucks", () => {
+  const st = table(["A", "B", "C"]);
+  E.seal(st, "A", ["Ah", "Kd"]);
+  assert.deepEqual(st.hand.sealed.A, ["Ah", "Kd"]);
+  assert.throws(() => E.seal(st, "B", ["Ah"]), /two cards/);
+  assert.throws(() => E.seal(st, "B", ["Ah", "Ah"]), /same card/);
+  assert.throws(() => E.seal(st, "B", ["Ah", "Zz"]), /two cards/);
+  assert.throws(() => E.seal(st, "Q", ["2c", "3c"]), /isn't in this hand/);
+  // another player's sealed card is NOT refused here (that would tell B what A holds)
+  E.seal(st, "B", ["Ah", "2c"]);
+  E.seal(st, "B", ["Qs", "Qd"]);                                   // re-sealing replaces
+  assert.deepEqual(st.hand.sealed.B, ["Qs", "Qd"]);
+  E.act(st, { type: "fold" });                                     // A folds
+  assert.equal(st.hand.sealed.A, undefined);
+  assert.deepEqual(E.sealedIds(st), ["B"]);
+  st.hand.board = ["9c", "8c", "7c"];
+  assert.throws(() => E.seal(st, "C", ["9c", "Ad"]), /on the board/);
+  E.unseal(st, "B");
+  assert.deepEqual(E.sealedIds(st), []);
+});
+
+test("win chances: known matchups", () => {
+  const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, msg + ": " + a.toFixed(3) + " vs " + b);
+  // river: certain
+  let r = E.equity(["2c", "7d", "9h", "Js", "Kd"], { A: ["Ah", "As"], B: ["Qc", "Qd"] });
+  assert.equal(r.share.A, 1);
+  // turn, exact: AA vs KK with one card to come on a dry board -> KK needs one of 2 kings in 44 cards
+  r = E.equity(["2c", "7d", "9h", "4s"], { A: ["Ah", "As"], B: ["Kc", "Kd"] });
+  near(r.share.B, 2 / 44, 1e-9, "KK outs on the river");
+  assert.ok(r.exact);
+  // pre-flop AA vs KK is about 82 / 18 (random boards: loose tolerance)
+  let i = 0; const rng = () => ((i = (i * 1103515245 + 12345) % 2147483648) / 2147483648);
+  r = E.equity([], { A: ["Ah", "As"], B: ["Kc", "Kd"] }, { samples: 6000, random: rng });
+  near(r.share.A, 0.82, 0.03, "AA vs KK");
+  // identical hands chop
+  r = E.equity(["2c", "7d", "9h", "4s", "3s"], { A: ["Ah", "Kh"], B: ["Ad", "Kc"] });
+  assert.equal(r.share.A, 0.5);
+  assert.equal(r.tie, 1);
 });

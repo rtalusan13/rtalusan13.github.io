@@ -71,8 +71,9 @@
   }
 
   function freshDraft() {
-    const players = [];
-    for (let i = 0; i < 3; i++) players.push(newPlayer(players));
+    // start from tonight's crew (CARDio shares players between games)
+    const players = S.night.players().slice(0, 10).map(p => ({ ...p }));
+    while (players.length < 2) players.push(newPlayer(players));
     return { code: tableCode(), players, buyIn: 1000, sb: 5, bb: 10, ante: 0, button: "random" };
   }
   function newPlayer(list) {
@@ -197,6 +198,7 @@
         a.st = E.newGame({ players, sb: d.sb, bb: d.bb, buyIn: d.buyIn, ante: d.ante, code: d.code, button });
       } catch (err) { S.fx.toast(err.message, "bad"); return; }
       S.store.clear();
+      S.night.remember(players);
       a.save();
       a.draft = null;
       S.sound.play("deal");
@@ -209,7 +211,8 @@
       el("header", { class: "setup-head" },
         el("button", { type: "button", class: "iconbtn", "aria-label": "Back", onclick: () => a.go("lobby") }, icon("left")),
         el("h1", { class: "setup-title" }, "Set the table"),
-        el("span", { class: "pill code", title: "Table code" }, "Table ", el("b", null, d.code))),
+        el("span", { class: "pill code", title: "Table code" }, "Table ", el("b", null, d.code)),
+        S.home.switcher("poker")),
       el("div", { class: "setup-grid" },
         el("section", { class: "panel players-panel", "aria-labelledby": "who-title" },
           el("div", { class: "panel-head" }, el("h2", { id: "who-title" }, "Who's playing?"), count),

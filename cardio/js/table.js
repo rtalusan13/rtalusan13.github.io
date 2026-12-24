@@ -66,6 +66,7 @@
         if (p.id === h.bbId) tags.push(["bb", "BB"]);
         if (h.allIn[p.id] && !h.folded[p.id]) tags.push(["allin", "All in"]);
         if (h.folded[p.id]) tags.push(["fold", "Folded"]);
+        else if (h.sealed && h.sealed[p.id]) tags.push(["sealed", "Sealed"]);
       }
       if (p.out) tags.push(["away", "Sitting out"]);
       else if (p.stack === 0 && (!inHand || done)) tags.push(["bust", "Busted"]);
@@ -149,12 +150,14 @@
   function topbar(st) {
     const a = app();
     return el("header", { class: "topbar" },
-      el("button", { type: "button", class: "brand", "aria-label": "Shove! home", onclick: () => a.go("lobby") }, S.lobby.logo("sm")),
+      S.home.switcher("poker"),
       el("div", { class: "topinfo" },
+        S.secret.isPrivate() ? el("span", { class: "pill private", title: "This window is private: keep it off the TV" }, icon("lock", 14), "Private") : null,
         el("span", { class: "pill code", title: "Table code" }, st.code),
         el("span", { class: "pill" }, "Hand ", el("b", null, st.handNo || "–")),
         el("span", { class: "pill" }, "Blinds ", el("b", null, fmt(st.config.sb) + "/" + fmt(st.config.bb)))),
       el("nav", { class: "tools", "aria-label": "Table tools" },
+        S.secret.canSeal(st) ? el("button", { type: "button", class: "iconbtn seal-btn", title: "Seal cards: type your hand in secret", "aria-label": "Seal cards", onclick: () => S.secret.seal() }, icon("lock")) : null,
         el("button", { type: "button", class: "iconbtn", title: "Undo" + (S.store.canUndo() ? ": " + S.store.lastUndoLabel() : ""), "aria-label": "Undo", disabled: !S.store.canUndo(), onclick: () => a.undo() }, icon("undo")),
         el("button", { type: "button", class: "iconbtn", title: "Standings", "aria-label": "Standings", onclick: () => S.dialogs.standings() }, icon("trophy")),
         el("button", { type: "button", class: "iconbtn", title: "Bank: rebuys, gifts, sitting out", "aria-label": "Bank", onclick: () => S.dialogs.bank() }, icon("bank")),
@@ -346,13 +349,30 @@
   function showdownPanel(st) {
     const h = st.hand;
     const live = E.liveIds(st);
-    return el("div", { class: "street" },
+    const allSealed = live.every(id => h.sealed && h.sealed[id]);
+    const board = h.board.filter(Boolean);
+    const boardLogged = board.length === 5;
+    let odds = null, oddsNote = null;
+    if (allSealed && !boardLogged) {
+      const caughtUp = board.length >= E.BOARD_AT[Math.min(h.street, 3)] && h.board.every(Boolean);
+      if (caughtUp) {
+        const holes = Object.fromEntries(live.map(id => [id, h.sealed[id]]));
+        const all = board.concat(...Object.values(holes));
+        if (new Set(all).size === all.length) odds = S.secret.oddsBars(st, S.secret.odds(board, holes), "Win chances");
+      } else oddsNote = el("p", { class: "muted small" }, "Log the board cards that are out to see everyone's win chances.");
+    }
+    const text = allSealed
+      ? (boardLogged ? "Every hand is sealed and the board is in. Turn over the winner." : "Every hand is sealed. Enter the board and Shove! turns over the winner.")
+      : h.runout && h.street < 3 ? "Everyone's all in: deal out the rest of the board, then flip the cards." : "Flip the cards, then enter them so Shove! can score the hands.";
+    return el("div", { class: "street" + (odds ? " with-odds" : "") },
       el("div", { class: "street-text" },
         el("p", { class: "eyebrow" }, (h.runout ? "No more betting · " : "") + fmt(E.potTotal(st)) + " on the line"),
         el("h2", { class: "street-title" }, "Showdown"),
-        el("p", { class: "muted" }, h.runout && h.street < 3 ? "Everyone's all in: deal out the rest of the board, then flip the cards." : "Flip the cards, then enter them so Shove! can score the hands.")),
-      el("div", { class: "street-who" }, live.map(id => { const p = player(st, id); return el("span", { class: "mini-ava", title: p.name, html: A.avatar(p.face, p.color, "allin") }); })),
-      el("button", { type: "button", class: "btn lg", onclick: () => S.dialogs.showdown(true) }, "Enter the cards", icon("right")));
+        el("p", { class: "muted" }, text), oddsNote),
+      odds || el("div", { class: "street-who" }, live.map(id => { const p = player(st, id); return el("span", { class: "mini-ava", title: p.name, html: A.avatar(p.face, p.color, "allin") }); })),
+      allSealed && boardLogged
+        ? el("button", { type: "button", class: "btn lg lime", onclick: () => S.dialogs.revealSealed() }, icon("lock", 20), "Reveal the winner")
+        : el("button", { type: "button", class: "btn lg", onclick: () => S.dialogs.showdown(true) }, allSealed ? "Enter the board" : "Enter the cards", icon("right")));
   }
 
   function dealPanel(st) {
@@ -393,14 +413,17 @@
         el("span", { class: "pl-winners" }, p.winners.map(id => {
           const pl = player(st, id);
           const hand = r.hands && r.hands[id];
+          const hole = !p.refund && r.cards && r.cards.holes && r.cards.holes[id];
           return el("span", { class: "pl-w", style: { "--pc": pl.color } },
             el("span", { class: "mini-ava", html: A.avatar(pl.face, pl.color, p.refund ? "" : "win") }),
-            el("span", { class: "pl-name" }, pl.name, el("small", null, "+" + fmt(p.paid[id]) + (hand && !p.refund ? " · " + hand.name : ""))));
+            el("span", { class: "pl-name" }, pl.name, el("small", null, "+" + fmt(p.paid[id]) + (hand && !p.refund ? " · " + hand.name : ""))),
+            hole ? el("span", { class: "pl-cards" }, hole.map(c => S.cardui.cardEl(c, { size: 34 }))) : null);
         })));
     }));
 
-    const hands = r.hands ? el("details", { class: "allhands" },
-      el("summary", null, "Everyone's hand"),
+    const mucked = r.mucked || [];
+    const hands = r.hands ? el("details", { class: "allhands", open: !!(r.sealed && r.sealed.length) },
+      el("summary", null, mucked.length ? "Hands shown" : "Everyone's hand"),
       el("ol", null, Object.keys(r.hands).sort((x, y) => S.evaluator.compare(r.hands[y], r.hands[x])).map(id => {
         const pl = player(st, id), hd = r.hands[id];
         const won = r.payouts[id] && real.some(p => p.winners.includes(id));
@@ -408,6 +431,11 @@
           el("span", { class: "ah-name", style: { "--pc": pl.color } }, pl.name),
           el("span", { class: "ah-cards" }, hd.cards.map(c => S.cardui.cardEl(c, { size: 30 }))),
           el("span", { class: "ah-hand" }, hd.name));
+      }), mucked.map(id => {
+        const pl = player(st, id);
+        return el("li", { class: "mucked" }, el("span", { class: "ah-name", style: { "--pc": pl.color } }, pl.name),
+          el("span", { class: "ah-cards" }, [0, 1].map(() => el("span", { class: "pcard back", style: { "--w": "30px" }, "aria-hidden": "true" }))),
+          el("span", { class: "ah-hand" }, "Sealed, lost: never shown"));
       }))) : null;
 
     const rebuys = busted.length ? el("div", { class: "rebuys" }, busted.map(p => el("div", { class: "rebuy", style: { "--pc": p.color } },
@@ -499,7 +527,8 @@
     if (s.phase === before) return;
     if (s.phase === "showdown") {
       S.fx.banner("SHOWDOWN!", { color: "pink" });
-      setTimeout(() => S.dialogs.showdown(true), S.util.reduceMotion() ? 0 : 900);
+      const allSealed = E.liveIds(s).every(id => s.hand.sealed && s.hand.sealed[id]);
+      if (!allSealed) setTimeout(() => S.dialogs.showdown(true), S.util.reduceMotion() ? 0 : 900);
     }
     if (s.phase === "results") celebrate();
   }
@@ -536,6 +565,21 @@
     e.preventDefault();
   });
 
+  // The private window changed the game: play the big moments on this screen too.
+  function mirrorEffects(prev, next) {
+    if (!prev || !next || !next.hand) return;
+    const ph = prev.hand, nh = next.hand;
+    if (next.phase === "results" && nh.result && (prev.phase !== "results" || !ph || ph.no !== nh.no)) { celebrate(); return; }
+    if (!ph || ph.no !== nh.no) { S.sound.play("deal"); return; }
+    if (next.phase === "showdown" && prev.phase !== "showdown") S.fx.banner("SHOWDOWN!", { color: "pink" });
+    else if (nh.street > ph.street) { S.sound.play("deal"); S.fx.banner("THE " + NEXT[nh.street].toUpperCase(), { color: "cyan", ms: 1100 }); }
+    else if (nh.log.length > ph.log.length) {
+      const last = nh.log[nh.log.length - 1];
+      if (last.allIn) { S.sound.play("allin"); S.fx.banner("ALL IN!", { color: "orange", sub: nameOf(next, last.id) }); }
+      else S.sound.play({ fold: "fold", check: "check", call: "chip", bet: "raise", raise: "raise" }[last.type] || "tap");
+    }
+  }
+
   /* ---------- The whole screen ---------- */
   function render(root) {
     const st = app().st;
@@ -564,5 +608,5 @@
     return wrap;
   }
 
-  S.table = { render, mini, doAct, doDeal, logLine, resultLines, celebrate };
+  S.table = { render, mini, doAct, doDeal, logLine, resultLines, celebrate, mirrorEffects };
 })(window.Shove = window.Shove || {});

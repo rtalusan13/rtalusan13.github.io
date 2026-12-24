@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  TRUECOUNT  a blackjack card-counting trainer, seen from the player's chair
+  Deals like a real shoe: new decks, wash, casino hand shuffle, your cut,
+  cut card, burn, real deal and pickup order. Coach grades every decision
+  against basic strategy and the Illustrious 18 / Fab 4 index plays.
+
+  Files (load order matters: engine first, app.js last):
+    js/rng.js, js/cards.js, js/shoe.js, js/rules.js, js/strategy.js, js/game.js ... the game (tested in dev/tests)
+    js/util.js, js/sound.js, js/store.js .......................................... helpers
+    js/scene.js (3D table), js/coach.js, js/book.js, js/drills.js, js/table.js ..... screens
+    js/app.js ..................................................................... lobby, dialogs, wiring
+  Styles: css/truecount.css   Fonts: fonts/ (Orbitron, Exo 2; SIL Open Font License)
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TRUECOUNT · Blackjack card counting trainer</title>
+  <meta name="description" content="Practice card counting at a first-person blackjack table that deals like a real casino shoe, with a coach for basic strategy, index plays and the true count.">
+  <meta name="theme-color" content="#010307">
+  <meta property="og:title" content="TRUECOUNT">
+  <meta property="og:description" content="A card-counting trainer that deals like a real shoe.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/orbitron.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/exo2.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/truecount.css">
+  <script src="js/rng.js" defer></script>
+  <script src="js/cards.js" defer></script>
+  <script src="js/shoe.js" defer></script>
+  <script src="js/rules.js" defer></script>
+  <script src="js/strategy.js" defer></script>
+  <script src="js/game.js" defer></script>
+  <script src="js/util.js" defer></script>
+  <script src="js/sound.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/scene.js" defer></script>
+  <script src="js/coach.js" defer></script>
+  <script src="js/book.js" defer></script>
+  <script src="js/drills.js" defer></script>
+  <script src="js/table.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#app">Skip to the game</a>
+  <main id="app" tabindex="-1">
+    <noscript><p class="noscript">TRUECOUNT needs JavaScript turned on.</p></noscript>
+  </main>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

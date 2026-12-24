@@ -49,6 +49,11 @@
 
     go(screen) {
       app.screen = screen;
+      // the address remembers which game you're in, so a refresh comes back to it
+      if (!S.secret.isPrivate()) {
+        const hash = screen === "game" || screen === "setup" ? "#poker" : screen === "bj" || screen === "bj-setup" ? "#blackjack" : "";
+        if (location.hash !== hash) history.replaceState(null, "", location.pathname + location.search + hash);
+      }
       app.render();
       window.scrollTo(0, 0);
       const main = document.getElementById("app");
@@ -60,16 +65,43 @@
       document.body.dataset.screen = app.screen;
       if (app.screen === "setup") S.lobby.renderSetup(root);
       else if (app.screen === "game" && app.st) S.table.render(root);
-      else { app.screen = "lobby"; S.lobby.renderLobby(root); }
+      else if (app.screen === "bj-setup") S.twoone.renderSetup(root);
+      else if (app.screen === "bj" && S.twoone.state()) S.twoone.render(root);
+      else { app.screen = "lobby"; S.home.render(root); }
     },
   };
 
+  const valid = g => g && g.v === 1 && Array.isArray(g.players) && g.players.length >= 2;
+
   function boot() {
     const saved = S.store.load();
-    if (saved && saved.v === 1 && Array.isArray(saved.players) && saved.players.length >= 2) app.st = saved;
+    if (valid(saved)) app.st = saved;
+    const h = location.hash;
+    if (S.secret.isPrivate()) { document.documentElement.classList.add("is-private"); if (app.st) app.screen = "game"; }
+    else if (/poker/.test(h)) app.screen = app.st ? "game" : "lobby";
+    else if (/blackjack/.test(h)) app.screen = S.twoone.state() ? "bj" : "bj-setup";
+    document.body.dataset.screen = app.screen;
     app.render();
+    if (app.screen === "bj-setup") S.twoone.askCards();
     document.documentElement.classList.add("ready");
   }
+
+  // Two windows on one computer (a TV window and a private one) share the saved
+  // game. When the other window changes it, pick up the change here.
+  window.addEventListener("storage", e => {
+    if (e.key === S.store.KEYS.undo) { S.store.reloadUndo(); return; }
+    if (e.key !== S.store.KEYS.game) return;
+    let next = null;
+    try { next = e.newValue ? JSON.parse(e.newValue) : null; } catch (_) { /* half-written: wait for the next one */ return; }
+    const prev = app.st;
+    app.st = valid(next) ? next : null;
+    app.ui.raise = null;
+    if (!app.st) { if (app.screen === "game") app.screen = "lobby"; }
+    if (!app.st || app.st.phase !== "showdown") document.querySelectorAll("dialog.showdown[open]").forEach(d => d.close());
+    if (app.screen !== "game" && app.screen !== "lobby") return;
+    app.render();
+    S.table.mirrorEffects(prev, app.st);
+  });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

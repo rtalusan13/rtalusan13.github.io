@@ -13,6 +13,8 @@
 //   judge(st, board, holes)  best hands -> winners of each pot
 //   settle(st, winnersByPot) pays the pots, ends the hand
 //   rebuy / gift / setStack / sitOut / setBlinds / addPlayer   between hands
+//   seal(st, id, cards)    a player's hole cards, typed in private (see below)
+//   equity(board, holes)   win chances when every live hand is known
 //
 // Phases: "between" (no hand running), "betting", "street" (betting round
 // over, waiting for the dealer to deal), "showdown" (cards to compare),
@@ -28,6 +30,7 @@
 (function (S) {
   "use strict";
   const E = S.evaluator || (typeof require !== "undefined" ? require("./evaluator.js") : null);
+  const C = S.cards || (typeof require !== "undefined" ? require("./cards.js") : null);
 
   const STREETS = ["Pre-flop", "Flop", "Turn", "River"];
   const BOARD_AT = [0, 3, 4, 5];                     // board cards out once each street starts
@@ -89,7 +92,7 @@
       button: st.button, sbId, bbId,
       bets: {}, contrib: {}, folded: {}, allIn: {}, acted: {},
       currentBet: 0, lastRaise: st.config.bb, toAct: null,
-      board: [], holes: {}, log: [], runout: false, result: null, start: {},
+      board: [], holes: {}, sealed: {}, log: [], runout: false, result: null, start: {},
     };
     for (const id of h.ids) { h.bets[id] = 0; h.contrib[id] = 0; h.start[id] = byId(st, id).stack; }
 
@@ -187,6 +190,7 @@
 
     if (type === "fold") {
       h.folded[id] = true;
+      if (h.sealed) delete h.sealed[id];                // folded cards are mucked, never shown
     } else if (type === "check") {
       if (!L.canCheck) throw new Error("Can't check: there's a bet to call");
     } else if (type === "call") {
@@ -345,6 +349,74 @@
     return st;
   }
 
+  /* ---------- Sealed hands ----------
+     A player types their two cards in private any time before showdown.
+     They're kept with the hand, never drawn on the table, and used to score
+     the showdown. Only the board is checked here: checking against other
+     sealed hands would tell this player what someone else holds. Clashes are
+     caught at showdown instead. */
+
+  function seal(st, id, cards) {
+    const h = st.hand;
+    if (!h || h.result || st.phase === "results") throw new Error("Cards can be sealed while a hand is running");
+    if (!h.ids.includes(id) || h.folded[id]) throw new Error("That player isn't in this hand");
+    if (!Array.isArray(cards) || cards.length !== 2 || !cards.every(C.isCard)) throw new Error("A hand is two cards");
+    if (cards[0] === cards[1]) throw new Error("That's the same card twice");
+    if (cards.some(c => h.board.includes(c))) throw new Error("One of those cards is on the board");
+    h.sealed = h.sealed || {};
+    h.sealed[id] = cards.slice();
+    return st;
+  }
+
+  function unseal(st, id) {
+    const h = st.hand;
+    if (h && h.sealed) delete h.sealed[id];
+    return st;
+  }
+
+  const sealedIds = st => (st.hand && st.hand.sealed ? Object.keys(st.hand.sealed).filter(id => !st.hand.folded[id]) : []);
+
+  /* ---------- Win chances ----------
+     For when nobody can bet any more (everyone left is all in) and every live
+     hand is known: deal out every possible rest of the board (exact when two
+     cards or fewer are missing, otherwise a few thousand random boards).
+     Returns { share: {id: 0..1}, tie: 0..1, exact } where share counts a split as a part-win. */
+
+  function equity(board, holes, { samples = 4000, random = Math.random } = {}) {
+    const ids = Object.keys(holes);
+    const known = new Set(board.concat(...ids.map(id => holes[id])));
+    const rest = C.deck().filter(c => !known.has(c));
+    const need = 5 - board.length;
+    const share = Object.fromEntries(ids.map(id => [id, 0]));
+    let ties = 0, n = 0;
+    const run = full => {
+      let top = null, who = [];
+      for (const id of ids) {
+        const s = E.bestScore(full.concat(holes[id]));
+        const c = top ? E.compareScores(s, top) : 1;
+        if (c > 0) { top = s; who = [id]; } else if (c === 0) who.push(id);
+      }
+      for (const id of who) share[id] += 1 / who.length;
+      if (who.length > 1) ties++;
+      n++;
+    };
+    if (need <= 0) run(board.slice(0, 5));
+    else if (need === 1) for (const a of rest) run(board.concat(a));
+    else if (need === 2) for (let i = 0; i < rest.length; i++) for (let j = i + 1; j < rest.length; j++) run(board.concat(rest[i], rest[j]));
+    else {
+      const pool = rest.slice();
+      for (let k = 0; k < samples; k++) {
+        for (let i = 0; i < need; i++) {                // partial shuffle: the first `need` cards are random
+          const j = i + Math.floor(random() * (pool.length - i));
+          const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+        }
+        run(board.concat(pool.slice(0, need)));
+      }
+    }
+    for (const id of ids) share[id] /= n;
+    return { share, tie: ties / n, exact: need <= 2, boards: n };
+  }
+
   /* ---------- Between hands: the bank ---------- */
 
   const canBank = st => st.phase === "between" || st.phase === "results";
@@ -416,6 +488,7 @@
   const api = {
     STREETS, BOARD_AT, byId, rotate, newGame, startHand, legal, act, nextStreet, pots, potTotal,
     judge, settle, rebuy, gift, setStack, sitOut, setBlinds, addPlayer, canBank, chipTotal, liveIds, activeIds,
+    seal, unseal, sealedIds, equity,
   };
   S.engine = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

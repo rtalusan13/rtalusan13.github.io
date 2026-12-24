@@ -56,20 +56,26 @@
   /* ---------- Showdown ---------- */
   let sdSheet = null;
 
-  function showdown() {
-    const a = app();
-    const st = a.st;
-    if (!st || st.phase !== "showdown" || sdSheet) return;
-    const h = st.hand;
-    const live = E.liveIds(st);
+  function sdState() {
+    const a = app(), st = a.st, h = st.hand;
     let sd = a.ui.showdown;
     if (!sd || sd.hand !== h.no) {
       sd = a.ui.showdown = {
         hand: h.no, mode: "cards", noshow: {}, picks: null, errors: {},
         board: [0, 1, 2, 3, 4].map(i => h.board[i] || null),
-        holes: Object.fromEntries(live.map(id => [id, [null, null]])),
+        holes: Object.fromEntries(E.liveIds(st).map(id => [id, [null, null]])),
       };
     }
+    return sd;
+  }
+  const isSealed = (st, id) => !!(st.hand.sealed && st.hand.sealed[id]);
+
+  function showdown() {
+    const a = app();
+    const st = a.st;
+    if (!st || st.phase !== "showdown" || sdSheet) return;
+    const h = st.hand;
+    sdState();
     sdSheet = sheet({
       title: "Showdown!", eyebrow: "Hand " + h.no + " · " + fmt(E.potTotal(st)) + " in the pot", cls: "showdown wide",
       onClose: () => { sdSheet = null; },
@@ -81,7 +87,7 @@
     const a = app(), sd = a.ui.showdown, st = a.st;
     const slots = sd.board.map((_, i) => ({ label: "Board card " + (i + 1), get: () => sd.board[i], set: c => { sd.board[i] = c; } }));
     for (const id of E.liveIds(st)) {
-      if (sd.noshow[id]) continue;
+      if (sd.noshow[id] || isSealed(st, id)) continue;
       const nm = player(st, id).name;
       [0, 1].forEach(k => slots.push({ label: nm + "'s " + (k ? "second" : "first") + " card", key: id, get: () => sd.holes[id][k], set: c => { sd.holes[id][k] = c; } }));
     }
@@ -131,10 +137,12 @@
     if (sd.mode === "manual") return renderManual(modes);
 
     const boardFull = sd.board.every(Boolean);
+    const sealedShowing = live.filter(id => !sd.noshow[id] && isSealed(st, id));
     const hands = {};
-    if (boardFull) for (const id of live) if (!sd.noshow[id] && sd.holes[id].every(Boolean)) hands[id] = S.evaluator.best(sd.board.concat(sd.holes[id]));
+    // sealed hands are never scored on screen before the reveal
+    if (boardFull) for (const id of live) if (!sd.noshow[id] && !isSealed(st, id) && sd.holes[id].every(Boolean)) hands[id] = S.evaluator.best(sd.board.concat(sd.holes[id]));
     const ranked = Object.keys(hands).sort((x, y) => S.evaluator.compare(hands[y], hands[x]));
-    const leader = ranked[0];
+    const leader = sealedShowing.length ? null : ranked[0];
 
     const typeBox = (target, placeholder, label) => {
       const input = el("input", { type: "text", class: "type-cards", placeholder, "aria-label": label, autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
@@ -151,6 +159,16 @@
 
     const rows = el("ul", { class: "sd-players" }, live.map(id => {
       const p = player(st, id), hd = hands[id], out = !!sd.noshow[id];
+      if (!out && isSealed(st, id)) {
+        return el("li", { class: "sd-row sealed", style: { "--pc": p.color } },
+          el("span", { class: "sd-ava", html: A.avatar(p.face, p.color, "allin") }),
+          el("div", { class: "sd-who" }, el("b", null, p.name), el("span", { class: "sd-hand" }, st.reveal === "all" ? "Sealed: shown when you score" : "Sealed: shown only if it wins")),
+          el("span", { class: "sealed-chip" }, icon("lock", 18), "Sealed"),
+          el("span"),
+          el("label", { class: "check" },
+            el("input", { type: "checkbox", checked: false, onchange: e => { sd.noshow[id] = e.target.checked; renderShowdown(); } }),
+            el("span", null, "Mucked")));
+      }
       const lead = hd && leader && S.evaluator.compare(hd, hands[leader]) === 0;
       return el("li", { class: "sd-row" + (out ? " noshow" : "") + (lead ? " leading" : ""), style: { "--pc": p.color } },
         el("span", { class: "sd-ava", html: A.avatar(p.face, p.color, lead ? "win" : out ? "folded" : "allin") }),
@@ -167,12 +185,21 @@
     }));
 
     const showing = live.filter(id => !sd.noshow[id]);
-    const ready = boardFull && showing.length > 0 && showing.every(id => sd.holes[id].every(Boolean));
+    const known = id => isSealed(st, id) || sd.holes[id].every(Boolean);
+    const ready = boardFull && showing.length > 0 && showing.every(known);
     const firstEmpty = slots.findIndex(s => !s.get());
+    // Win chances while the board is still coming (nobody can bet any more, so it gives nothing away)
+    let oddsBox = null;
+    const partial = sd.board.filter(Boolean);
+    if (!boardFull && showing.length > 1 && showing.every(known) && sd.board.every((c, i) => !c || i < partial.length)) {
+      const holes = Object.fromEntries(showing.map(id => [id, isSealed(st, id) ? st.hand.sealed[id] : sd.holes[id]]));
+      const all = partial.concat(...Object.values(holes));
+      if (new Set(all).size === all.length) oddsBox = S.secret.oddsBars(st, S.secret.odds(partial, holes), "Win chances with " + (partial.length ? partial.length + " board cards out" : "no board yet"));
+    }
     sdSheet.set([
       modes,
-      el("p", { class: "muted small" }, "Tap a slot to pick a card, or type them in. Hands score as you go."),
-      boardRow, rows,
+      el("p", { class: "muted small" }, sealedShowing.length ? "Sealed hands score themselves; enter the board and any open hands." : "Tap a slot to pick a card, or type them in. Hands score as you go."),
+      boardRow, oddsBox, rows,
       el("p", { class: "soon" }, icon("camera", 18), icon("mic", 18), "Photo and voice entry are on the way."),
     ], [
       firstEmpty >= 0 ? el("button", { type: "button", class: "btn ghost", onclick: () => pickFrom(firstEmpty) }, icon("plus", 18), "Next empty card") : null,
@@ -181,20 +208,57 @@
   }
 
   function score() {
-    const a = app(), st = a.st, sd = a.ui.showdown;
+    const a = app(), st = a.st, sd = sdState(), h = st.hand;
     const board = sd.board.slice();
     const holes = {};
-    for (const id of E.liveIds(st)) if (!sd.noshow[id]) holes[id] = sd.holes[id].slice();
+    for (const id of E.liveIds(st)) if (!sd.noshow[id]) holes[id] = isSealed(st, id) ? h.sealed[id].slice() : sd.holes[id].slice();
+    // a sealed card can clash with the board or another hand (typos happen); catch it now, at showdown
+    const seen = new Map();
+    board.forEach(c => seen.set(c, "board"));
+    const clash = new Set();
+    for (const id in holes) for (const c of holes[id]) {
+      if (seen.has(c)) { clash.add(id); if (seen.get(c) !== "board") clash.add(seen.get(c)); }
+      else seen.set(c, id);
+    }
+    if (clash.size) {
+      const names = [...clash].map(id => player(st, id).name).join(" and ");
+      S.fx.toast("Two of the cards entered are the same card (" + names + "). " + ([...clash].some(id => isSealed(st, id)) ? "Seal again or mark mucked." : "Fix the cards."), "bad");
+      S.sound.play("nope");
+      return false;
+    }
     const j = E.judge(st, board, holes);
     const empty = j.winnersByPot.findIndex(w => !w.length);
     if (empty >= 0) {
       S.fx.toast("Nobody who showed can win " + (empty ? "side pot " + empty : "the main pot") + ". Pick winners yourself.", "bad");
       sd.mode = "manual";
-      renderShowdown();
-      return;
+      if (sdSheet) renderShowdown(); else showdown();
+      return false;
     }
+    // Who gets turned over: everyone who showed openly, plus sealed hands that win something
+    // (or every sealed hand, if the table shows them all).
+    const winners = new Set(j.winnersByPot.flat());
+    const shown = Object.keys(holes).filter(id => !isSealed(st, id) || st.reveal === "all" || winners.has(id));
+    const mucked = Object.keys(holes).filter(id => !shown.includes(id));
+    const pick = obj => Object.fromEntries(shown.filter(id => obj[id]).map(id => [id, obj[id]]));
     const closeIt = () => { if (sdSheet) sdSheet.close(); };
-    a.commit("showdown", s => { s.hand.board = board; s.hand.holes = holes; E.settle(s, j.winnersByPot, j.hands, { board, holes }); }, () => { closeIt(); S.table.celebrate(); });
+    return a.commit("showdown", s => {
+      s.hand.board = board;
+      s.hand.holes = pick(holes);
+      E.settle(s, j.winnersByPot, pick(j.hands), { board, holes: pick(holes) });
+      s.hand.result.mucked = mucked;
+      s.hand.result.sealed = Object.keys(holes).filter(id => isSealed(st, id));
+      delete s.hand.sealed;                              // losing sealed hands are gone for good
+    }, () => { closeIt(); S.table.celebrate(); });
+  }
+
+  // From the dock: every hand still in is sealed and the board is logged, so score straight away
+  function revealSealed() {
+    const a = app(), st = a.st;
+    if (!st || st.phase !== "showdown") return;
+    const sd = sdState();
+    sd.board = [0, 1, 2, 3, 4].map(i => st.hand.board[i] || sd.board[i] || null);
+    if (!sd.board.every(Boolean)) { showdown(); return; }
+    score();
   }
 
   function renderManual(modes) {
@@ -351,8 +415,15 @@
     const s = sheet({ title: "Menu", eyebrow: a.st ? "Table " + a.st.code : "", cls: "small menu" });
     const item = (ic, label, sub, fn, cls = "") => el("button", { type: "button", class: "menu-item " + cls, onclick: () => { s.close(); fn(); } }, icon(ic), el("span", null, label, el("small", null, sub)));
     s.set(el("div", { class: "menu-list" },
-      item("trophy", "Standings", "Stacks, wins and the night so far", () => standings()),
+      item("trophy", "Standings", "This poker table: stacks and wins", () => standings()),
+      item("users", "Who's up tonight", "Poker and blackjack together", () => S.home.tonightSheet()),
       item("bank", "Bank", "Rebuys, gifts, seats and blinds", () => bank()),
+      a.st && a.st.hand && !a.st.hand.result ? item("lock", "Seal cards", "A player types their hand in secret", () => S.secret.seal()) : null,
+      item("eye", "At showdown, turn over: " + (a.st && a.st.reveal === "all" ? "every hand" : "winners only"), "Tap to switch. Applies to sealed hands", () => {
+        a.commit("Showdown reveal rule", s => { s.reveal = s.reveal === "all" ? "winners" : "all"; }, () => S.fx.toast(a.st.reveal === "all" ? "Every sealed hand gets turned over at showdown" : "Only winning sealed hands get turned over"));
+      }),
+      S.secret.isPrivate() ? null : item("window", "Open a private window", "For a TV: a second window only you see", () => S.secret.openPrivateWindow()),
+      item("tv", "Playing on a TV?", "Keeping cards off the big screen", () => S.secret.tvHelp()),
       item("pause", "Take a break", "Pause the table with a timer", () => breakTime()),
       item("help", "How it works", "The quick tour", () => howto()),
       item("flag", "End the night", "Final standings and a champion", () => standings({ final: true })),
@@ -379,6 +450,7 @@
       ["users", "Set the table", "Add everyone in seat order, pick the buy-in and blinds. Shove! deals the button and posts the blinds."],
       ["dice", "Deal real cards", "Use a real deck. When a betting round ends, Shove! tells the dealer what to deal next."],
       ["bank", "Bet on the screen", "Whoever's up taps Fold, Check/Call, Bet/Raise or All in. Pass the device around, or let the host tap for everyone. Undo fixes any slip."],
+      ["lock", "Secret cards (optional)", "Any time during a hand, a player can tap the lock, pick their name and type their two cards blind. Nothing shows on screen, so it's safe on a TV. At showdown Shove! turns over only the winning hand."],
       ["eye", "Showdown", "Enter the cards (tap, type 'Ah Kd', or pick the winner yourself). Shove! ranks the hands and pays the main pot and every side pot."],
       ["trophy", "Watch the standings", "Stacks over the night, pots won, the biggest pot, and who's up or down."],
     ];
@@ -391,5 +463,5 @@
     ], [el("button", { type: "button", class: "btn", onclick: () => s.close() }, "Got it")]);
   }
 
-  S.dialogs = { sheet, confirm, showdown, standings, bank, menu, breakTime, howto };
+  S.dialogs = { sheet, confirm, showdown, revealSealed, standings, bank, menu, breakTime, howto };
 })(window.Shove = window.Shove || {});

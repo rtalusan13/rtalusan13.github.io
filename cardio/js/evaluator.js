@@ -89,7 +89,22 @@
 
   const compare = (a, b) => compareScores(a.score, b.score);
 
-  const api = { CATEGORY, score5, best, compare, compareScores, describe };
+  // Just the score of the best five (no names, no sorting): for the win-chance math,
+  // which scores thousands of boards.
+  function bestScore(cards) {
+    let top = null;
+    const n = cards.length;
+    const five = new Array(5);
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++)
+      for (let d = c + 1; d < n; d++) for (let e = d + 1; e < n; e++) {
+        five[0] = cards[a]; five[1] = cards[b]; five[2] = cards[c]; five[3] = cards[d]; five[4] = cards[e];
+        const s = score5(five);
+        if (!top || compareScores(s, top) > 0) top = s;
+      }
+    return top;
+  }
+
+  const api = { CATEGORY, score5, best, bestScore, compare, compareScores, describe };
   S.evaluator = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? (window.Shove = window.Shove || {}) : (globalThis.Shove = globalThis.Shove || {}));

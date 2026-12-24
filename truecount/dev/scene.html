@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scene test</title><link rel="stylesheet" href="../css/truecount.css">
+<script src="../js/rng.js"></script><script src="../js/cards.js"></script><script src="../js/shoe.js"></script><script src="../js/rules.js"></script><script src="../js/strategy.js"></script><script src="../js/game.js"></script><script src="../js/util.js"></script><script src="../js/scene.js"></script>
+</head><body><div id="app"><section class="screen" id="table"><header class="tbar"><button class="brand">TRUECOUNT</button><div class="tinfo">6D H17</div></header><div class="viewport" id="vp"></div><footer class="dock">dock</footer></section></div>
+<script>
+const G = TC.game;
+const params = new URLSearchParams(location.search);
+const me = +(params.get('me') ?? 3);
+const seats = [0,1,2,3,4,5,6].map(k => k === me ? {kind:'me', name:'You', bet:100} : (params.get('full') ? {kind:'bot', name:['ARC','VOLT','NOVA','ION','HEX','ZED','QUBE'][k], bet:25} : null));
+const st = G.newGame({ seats, seed: params.get('seed') || 'SCENE' });
+G.shuffle(st);
+for (let i = 0; i < +(params.get('rounds')||3); i++) { G.startRound(st); while (st.phase==='deal') G.dealNext(st); if (st.phase==='insurance') for (const s of G.insurancePending(st)) G.insure(st,s,false); while(st.phase==='play') G.act(st, G.botMove(st)); while(st.phase==='dealer' && G.dealerStep(st)){} G.collect(st); }
+G.startRound(st); while (st.phase==='deal') G.dealNext(st);
+if (st.phase==='insurance') for (const s of G.insurancePending(st)) G.insure(st,s,false);
+let n = +(params.get('acts')||0); while (st.phase==='play' && n-- > 0) { const c = G.current(st); G.act(st, c.seat===me ? 'H' : G.botMove(st)); }
+window.st = st;
+TC.scene.build(document.getElementById('vp'), st, { tilt: params.get('tilt') || 'auto', speed: 'instant' });
+window.addEventListener('resize', () => TC.scene.fit());
+</script></body></html>
